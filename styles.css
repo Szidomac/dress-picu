@@ -73,7 +73,8 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-.hidden {
+.hidden,
+[hidden] {
   display: none !important;
 }
 
@@ -213,6 +214,10 @@ body {
 }
 
 .tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
   display: block;
 }
 
@@ -227,7 +232,7 @@ body {
 
 .card-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   margin-bottom: 18px;
   padding-bottom: 12px;
@@ -1182,6 +1187,17 @@ body {
   line-height: 1.1;
   text-transform: uppercase;
   margin-bottom: 10px;
+}
+
+.group-result-dressing {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 1.12rem;
+  font-weight: 900;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid currentColor;
 }
 
 .group-result-instruction {

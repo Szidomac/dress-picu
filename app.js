@@ -86,6 +86,7 @@
     randPatientId: document.getElementById('rand-patient-id'),
     randGroupBanner: document.getElementById('rand-group-banner'),
     randGroupName: document.getElementById('rand-group-name'),
+    randDressingName: document.getElementById('rand-dressing-name'),
     randGroupInstruction: document.getElementById('rand-group-instruction'),
     randDatum: document.getElementById('rand-datum'),
     randBraden: document.getElementById('rand-braden'),
@@ -230,11 +231,13 @@
     el.tabBevonas.classList.toggle('active', isBevonas);
     el.tabBevonas.setAttribute('aria-selected', String(isBevonas));
     el.panelBevonas.classList.toggle('active', isBevonas);
+    el.panelBevonas.classList.toggle('hidden', !isBevonas);
     el.panelBevonas.hidden = !isBevonas;
 
     el.tabKovetes.classList.toggle('active', !isBevonas);
     el.tabKovetes.setAttribute('aria-selected', String(!isBevonas));
     el.panelKovetes.classList.toggle('active', !isBevonas);
+    el.panelKovetes.classList.toggle('hidden', isBevonas);
     el.panelKovetes.hidden = isBevonas;
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1080,10 +1083,12 @@
     el.randGroupBanner.classList.remove('group-intervencios', 'group-kontroll');
     if (isIntervencios) {
       el.randGroupBanner.classList.add('group-intervencios');
-      el.randGroupInstruction.textContent = 'Kérjük, az INTERVENCIÓS protokollnak megfelelő kötszert helyezze fel a betegre!';
+      el.randDressingName.textContent = 'Kötszer: Mepilex Border Flex';
+      el.randGroupInstruction.textContent = 'Az intervenciós csoportra „Mepilex Border Flex” kötszert helyezzen fel!';
     } else {
       el.randGroupBanner.classList.add('group-kontroll');
-      el.randGroupInstruction.textContent = 'Kérjük, a KONTROLL csoport protokollja szerinti ellátást alkalmazza!';
+      el.randDressingName.textContent = 'Kötszer: Permafoam Classic';
+      el.randGroupInstruction.textContent = 'A kontroll csoportra „Permafoam Classic” kötszert helyezzen fel!';
     }
 
     el.randDatum.textContent = res.datum || '—';

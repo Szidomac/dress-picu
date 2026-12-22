@@ -34,7 +34,6 @@
         </div>
         <div class="brand-text">
           <h1 class="brand-title">DRESS-PICU</h1>
-          <p class="brand-subtitle">PICU Decubitus Klinikai Kutatás</p>
         </div>
       </div>
 
@@ -125,13 +124,11 @@
               id="bev-id"
               name="id"
               class="text-input input-strong"
-              placeholder="pl. PICU-001"
               autocomplete="off"
               autocorrect="off"
               spellcheck="false"
               required
             />
-            <p class="field-hint">Egyedi betegkód (a Google Drive mappa és a fájlok neve is ez lesz).</p>
           </div>
 
           <div class="field-group">
@@ -161,7 +158,6 @@
                 id="bev-eletkor"
                 name="eletkor"
                 class="text-input"
-                placeholder="pl. 3 év vagy 8 hó"
                 autocomplete="off"
               />
             </div>
@@ -174,7 +170,6 @@
                 id="bev-bmi"
                 name="bmi"
                 class="text-input"
-                placeholder="pl. 16,4"
                 autocomplete="off"
               />
             </div>
@@ -187,7 +182,6 @@
             <span class="step-badge">2</span>
             <div>
               <h2 class="card-title">Laboratóriumi értékek</h2>
-              <p class="card-desc">Tizedesvessző és tizedespont egyaránt elfogadott.</p>
             </div>
           </div>
 
@@ -200,7 +194,6 @@
                 id="bev-hemoglobin"
                 name="hemoglobin"
                 class="text-input"
-                placeholder="pl. 112"
                 autocomplete="off"
               />
             </div>
@@ -213,7 +206,6 @@
                 id="bev-albumin"
                 name="albumin"
                 class="text-input"
-                placeholder="pl. 34,5"
                 autocomplete="off"
               />
             </div>
@@ -226,7 +218,6 @@
             <span class="step-badge">3</span>
             <div>
               <h2 class="card-title">Intenzív terápiás támogatás</h2>
-              <p class="card-desc">Gyógyszeres és keringési támogatás részletei.</p>
             </div>
           </div>
 
@@ -237,7 +228,6 @@
               id="bev-keringes"
               name="keringestamogatas"
               class="text-input"
-              placeholder="pl. Nincs / Inotróp / ECMO"
               autocomplete="off"
             />
           </div>
@@ -249,7 +239,6 @@
               id="bev-relaxans"
               name="relaxansok"
               class="text-input"
-              placeholder="pl. Nincs / Rocuronium"
               autocomplete="off"
             />
           </div>
@@ -261,7 +250,6 @@
               id="bev-vazopresszor"
               name="vazopresszorok"
               class="text-input"
-              placeholder="pl. Nincs / Noradrenalin"
               autocomplete="off"
             />
           </div>
@@ -273,7 +261,6 @@
               id="bev-szedacio"
               name="szedacioMelysege"
               class="text-input"
-              placeholder="pl. RASS -2 / COMFORT-B 14"
               autocomplete="off"
             />
           </div>
@@ -296,7 +283,6 @@
               id="bev-odema"
               name="odema"
               class="text-input"
-              placeholder="Válasszon alább vagy írja be..."
               autocomplete="off"
             />
             <div class="quick-chips" role="group" aria-label="Ödéma gyorsválasztó">
@@ -345,7 +331,6 @@
               id="bev-braden"
               name="bradenQ"
               class="text-input input-strong"
-              placeholder="pl. 16 (a 0 is érvényes érték)"
               autocomplete="off"
             />
             <p class="field-hint">Számérték – a <strong>0</strong> is érvényes pontszámként rögzítésre kerül.</p>
@@ -362,7 +347,9 @@
             <div>
               <div class="randomization-box-title">Csoport: Automatikus randomizáció (nem szerkeszthető)</div>
               <p class="randomization-box-desc">
-                Mentéskor a rendszer 50–50% eséllyel kisorsolja a <strong>Kontroll</strong> vagy az <strong>Intervenciós</strong> csoportot, majd kiemelt ablakban azonnal megjeleníti a kötszerválasztáshoz.
+                Mentéskor a rendszer 50–50% eséllyel kisorsolja a csoportot:<br />
+                <strong>Kontroll csoport:</strong> „Permafoam Classic” kötszer felhelyezése.<br />
+                <strong>Intervenciós csoport:</strong> „Mepilex Border Flex” kötszer felhelyezése.
               </p>
             </div>
           </div>
@@ -389,7 +376,7 @@
     <!-- =================================================================== -->
     <!-- B) NAPI KÖVETÉS FÜL (Napi_kovetes munkalap, A–K oszlopok)           -->
     <!-- =================================================================== -->
-    <section id="panel-kovetes" class="tab-panel" role="tabpanel" aria-labelledby="tab-kovetes" hidden>
+    <section id="panel-kovetes" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-kovetes" hidden>
       <form id="form-kovetes" novalidate>
         <!-- 1. Szekció: Betegkód és dátum -->
         <div class="card">
@@ -424,7 +411,6 @@
                   id="kov-id"
                   name="id"
                   class="text-input input-strong combobox-input"
-                  placeholder="Keresés vagy betegkód beírása..."
                   autocomplete="off"
                   autocorrect="off"
                   spellcheck="false"
@@ -456,7 +442,7 @@
           </div>
         </div>
 
-        <!-- 2. Szekció: 5 külön fotófeltöltő régió -->
+        <!-- 2. Szekció: 6 külön fotófeltöltő régió -->
         <div class="card">
           <div class="card-header card-header-between">
             <div class="card-header-left">
@@ -466,10 +452,10 @@
                 <p class="card-desc">Közvetlen kamerázás, automatikus képtömörítéssel (max. 1600 px).</p>
               </div>
             </div>
-            <div id="photo-summary-badge" class="photo-counter-badge">0 / 5 fotó</div>
+            <div id="photo-summary-badge" class="photo-counter-badge">0 / 6 fotó</div>
           </div>
 
-          <!-- A 5 régió kártyát a JS hozza létre a config.js alapján -->
+          <!-- A 6 régió kártyát a JS hozza létre a config.js alapján -->
           <div id="photo-slots-container" class="photo-slots-grid"></div>
         </div>
 
@@ -479,7 +465,6 @@
             <span class="step-badge">3</span>
             <div>
               <h2 class="card-title">Klinikai észrevételek</h2>
-              <p class="card-desc">A szöveges észrevételek .txt fájlként is mentésre kerülnek.</p>
             </div>
           </div>
 
@@ -495,7 +480,6 @@
                 <span class="seg-label">Igen</span>
               </label>
             </div>
-            <p class="field-hint">A táblázat I oszlopában automatikusan <code>TRUE</code> (Igen) vagy <code>FALSE</code> (Nem) értékként tárolódik.</p>
           </div>
 
           <div class="field-group">
@@ -505,7 +489,6 @@
               name="egyebTapasztalatok"
               class="text-input textarea-input"
               rows="4"
-              placeholder="Bőrpír, kötszer tapadása, bőrintegritás, egyéb ápolási megjegyzések..."
             ></textarea>
           </div>
         </div>
@@ -564,6 +547,7 @@
       <div id="rand-group-banner" class="group-result-banner">
         <span class="group-result-eyebrow">KIJELÖLT CSOPORT</span>
         <div id="rand-group-name" class="group-result-name">—</div>
+        <div id="rand-dressing-name" class="group-result-dressing">—</div>
         <p id="rand-group-instruction" class="group-result-instruction"></p>
       </div>
 

@@ -17,7 +17,7 @@ window.DRESS_PICU_CONFIG = {
   POST_BEVONAS_TIMEOUT_MS: 45000,
   POST_KOVETES_TIMEOUT_MS: 90000,
 
-  // 5 vizsgált testtájék – pontosan a Napi_kovetes D–H oszlopok sorrendjében
+  // 6 vizsgált testtájék (Napi_kovetes fotóoszlopok)
   PHOTO_REGIONS: [
     {
       key: 'tarkotajek',
@@ -25,6 +25,13 @@ window.DRESS_PICU_CONFIG = {
       label: 'Tarkótájék',
       column: 'D',
       hint: 'Hátul, a fej / nyakszirt területe'
+    },
+    {
+      key: 'keresztcsont',
+      region: 'Keresztcsont',
+      label: 'Keresztcsont',
+      column: 'I',
+      hint: 'Keresztcsonti (sacrum) terület'
     },
     {
       key: 'sarok_jobb',
