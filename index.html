@@ -411,6 +411,16 @@
               <span id="patient-list-status" class="field-hint">Beteglista betöltése...</span>
               <span id="custom-id-badge" class="pill-badge pill-amber hidden">Kézzel beírt ID</span>
             </div>
+
+            <div class="group-lookup-wrap">
+              <button type="button" id="btn-view-group" class="btn btn-outline btn-lookup">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span id="btn-view-group-text">Csoport megtekintése</span>
+              </button>
+            </div>
           </div>
 
           <div class="field-group">
@@ -579,6 +589,28 @@
       <div class="modal-actions">
         <button type="button" id="btn-kov-success-close" class="btn btn-primary btn-lg btn-block">
           Rendben, új rögzítés
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CSOPORT MEGTEKINTÉSE MODAL (Napi követésből, gombnyomásra)            -->
+  <!-- ===================================================================== -->
+  <div id="modal-group-lookup" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lookup-modal-title">
+    <div class="modal-card">
+      <h2 id="lookup-modal-title" class="modal-heading">Beteg kutatási csoportja</h2>
+      <p class="modal-patient-line">Beteg ID: <strong id="lookup-patient-id">—</strong></p>
+
+      <div id="lookup-group-banner" class="group-result-banner">
+        <span class="group-result-eyebrow">KIJELÖLT CSOPORT</span>
+        <div id="lookup-group-name" class="group-result-name">—</div>
+        <div id="lookup-dressing-name" class="group-result-dressing">—</div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-lookup-close" class="btn btn-primary btn-lg btn-block">
+          Bezárás
         </button>
       </div>
     </div>

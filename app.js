@@ -70,6 +70,8 @@
     patientListStatus: document.getElementById('patient-list-status'),
     customIdBadge: document.getElementById('custom-id-badge'),
     btnRefreshPatients: document.getElementById('btn-refresh-patients'),
+    btnViewGroup: document.getElementById('btn-view-group'),
+    btnViewGroupText: document.getElementById('btn-view-group-text'),
     kovDatum: document.getElementById('kov-datum'),
     photoSlotsContainer: document.getElementById('photo-slots-container'),
     photoSummaryBadge: document.getElementById('photo-summary-badge'),
@@ -98,6 +100,13 @@
     kovResNotes: document.getElementById('kov-res-notes'),
     kovResTimestamp: document.getElementById('kov-res-timestamp'),
     btnKovSuccessClose: document.getElementById('btn-kov-success-close'),
+
+    modalGroupLookup: document.getElementById('modal-group-lookup'),
+    lookupPatientId: document.getElementById('lookup-patient-id'),
+    lookupGroupBanner: document.getElementById('lookup-group-banner'),
+    lookupGroupName: document.getElementById('lookup-group-name'),
+    lookupDressingName: document.getElementById('lookup-dressing-name'),
+    btnLookupClose: document.getElementById('btn-lookup-close'),
 
     modalLightbox: document.getElementById('modal-lightbox'),
     lightboxTitle: document.getElementById('lightbox-title'),
@@ -348,6 +357,7 @@
 
   function setupPatientCombobox() {
     el.btnRefreshPatients.addEventListener('click', () => loadPatientIds(true));
+    el.btnViewGroup.addEventListener('click', handleViewGroupClick);
 
     el.kovId.addEventListener('focus', () => {
       openDropdown();
@@ -1060,6 +1070,13 @@
       document.body.style.overflow = '';
     });
 
+    el.btnLookupClose.addEventListener('click', closeGroupLookupModal);
+    el.modalGroupLookup.addEventListener('click', (event) => {
+      if (event.target === el.modalGroupLookup) {
+        closeGroupLookupModal();
+      }
+    });
+
     el.btnLightboxClose.addEventListener('click', closeLightbox);
     el.modalLightbox.addEventListener('click', (event) => {
       if (event.target === el.modalLightbox) {
@@ -1114,6 +1131,80 @@
   function closeLightbox() {
     el.modalLightbox.classList.add('hidden');
     el.lightboxImg.src = '';
+    document.body.style.overflow = '';
+  }
+
+  async function handleViewGroupClick() {
+    hideGlobalAlert();
+
+    if (!isBackendConfigured()) {
+      showGlobalAlert('error', 'A Google Apps Script Web App URL még nincs beállítva a config.js fájlban.');
+      return;
+    }
+
+    if (!navigator.onLine) {
+      showGlobalAlert('error', 'Nincs internetkapcsolat! A csoport lekérdezéséhez internetkapcsolat szükséges.');
+      return;
+    }
+
+    const id = el.kovId.value.trim();
+    if (!id) {
+      el.kovId.classList.add('input-error');
+      el.kovId.focus();
+      showGlobalAlert('error', 'Először válasszon ki vagy írjon be egy Beteg ID-t!');
+      return;
+    }
+
+    el.btnViewGroup.disabled = true;
+    el.btnViewGroupText.textContent = 'Lekérdezés...';
+
+    try {
+      const sep = CONFIG.APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+      const url = `${CONFIG.APPS_SCRIPT_URL}${sep}action=group&id=${encodeURIComponent(id)}&_t=${Date.now()}`;
+      const res = await fetchJsonWithTimeout(url, { method: 'GET', redirect: 'follow' }, CONFIG.GET_TIMEOUT_MS || 25000);
+
+      if (!res || !res.ok) {
+        throw new Error((res && res.error) || 'Nem sikerült lekérdezni a beteg csoportját.');
+      }
+
+      showGroupLookupModal(res);
+    } catch (err) {
+      console.error('Csoport lekérdezési hiba:', err);
+      showGlobalAlert('error', err.message || 'Hiba történt a csoport lekérdezése során.');
+    } finally {
+      el.btnViewGroup.disabled = false;
+      el.btnViewGroupText.textContent = 'Csoport megtekintése';
+    }
+  }
+
+  function showGroupLookupModal(res) {
+    const csoport = String(res.csoport || '').trim();
+    const isIntervencios = csoport.toLowerCase().startsWith('intervenc');
+    const isKontroll = csoport.toLowerCase().startsWith('kontroll');
+
+    el.lookupPatientId.textContent = res.id || '—';
+    el.lookupGroupName.textContent = csoport || '—';
+
+    el.lookupGroupBanner.classList.remove('group-intervencios', 'group-kontroll');
+    if (isIntervencios) {
+      el.lookupGroupBanner.classList.add('group-intervencios');
+      el.lookupDressingName.textContent = 'Kötszer: Mepilex Border Flex';
+      el.lookupDressingName.classList.remove('hidden');
+    } else if (isKontroll) {
+      el.lookupGroupBanner.classList.add('group-kontroll');
+      el.lookupDressingName.textContent = 'Kötszer: Permafoam Classic';
+      el.lookupDressingName.classList.remove('hidden');
+    } else {
+      el.lookupGroupBanner.classList.add('group-kontroll');
+      el.lookupDressingName.classList.add('hidden');
+    }
+
+    el.modalGroupLookup.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeGroupLookupModal() {
+    el.modalGroupLookup.classList.add('hidden');
     document.body.style.overflow = '';
   }
 
