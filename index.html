@@ -319,7 +319,23 @@
           </div>
 
           <div class="field-group">
-            <label for="bev-braden" class="field-label">Braden Q pontszám</label>
+            <div class="label-row">
+              <label for="bev-braden" class="field-label">Braden Q pontszám</label>
+              <button type="button" id="btn-open-braden-calc" class="btn-inline-calc">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="2" width="16" height="20" rx="2" />
+                  <line x1="8" y1="6" x2="16" y2="6" />
+                  <line x1="8" y1="11" x2="8.01" y2="11" />
+                  <line x1="12" y1="11" x2="12.01" y2="11" />
+                  <line x1="16" y1="11" x2="16.01" y2="11" />
+                  <line x1="8" y1="15" x2="8.01" y2="15" />
+                  <line x1="12" y1="15" x2="12.01" y2="15" />
+                  <line x1="16" y1="15" x2="16.01" y2="15" />
+                  <line x1="8" y1="19" x2="16" y2="19" />
+                </svg>
+                <span>Braden Q kalkulátor</span>
+              </button>
+            </div>
             <input
               type="text"
               inputmode="numeric"
@@ -328,7 +344,7 @@
               class="text-input input-strong"
               autocomplete="off"
             />
-            <p class="field-hint">Számérték – a <strong>0</strong> is érvényes pontszámként rögzítésre kerül.</p>
+            <p class="field-hint">Számérték – a <strong>0</strong> is érvényes, vagy számolja ki a fenti <strong>Braden Q kalkulátorral</strong> (7–28 pont).</p>
           </div>
         </div>
 
@@ -612,6 +628,39 @@
         <button type="button" id="btn-lookup-close" class="btn btn-primary btn-lg btn-block">
           Bezárás
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BRADEN Q KALKULÁTOR MODAL (7 alskála, 1–4 pont, 7–28 összpontszám)    -->
+  <!-- ===================================================================== -->
+  <div id="modal-braden-calc" class="overlay overlay-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="braden-modal-title">
+    <div class="braden-modal-card">
+      <div class="braden-modal-header">
+        <div>
+          <h2 id="braden-modal-title" class="braden-modal-title">Braden Q pontszám kalkulátor</h2>
+          <p class="braden-modal-subtitle">Válasszon minden kategóriában 1–4 pontot (összesen 7–28 pont; &le;16 pont: fokozott kockázat).</p>
+        </div>
+        <button type="button" id="btn-braden-close" class="btn-icon-close" aria-label="Kalkulátor bezárása">&times;</button>
+      </div>
+
+      <div id="braden-subscales-container" class="braden-modal-body"></div>
+
+      <div class="braden-modal-footer">
+        <div class="braden-score-summary">
+          <div>
+            <div class="braden-score-meta" id="braden-calc-progress">Kitöltve: 0 / 7 kategória</div>
+            <div class="braden-score-risk hidden" id="braden-calc-risk"></div>
+          </div>
+          <div class="braden-score-total" id="braden-calc-total">0 pont</div>
+        </div>
+        <div class="braden-footer-actions">
+          <button type="button" id="btn-braden-reset" class="btn btn-outline braden-btn-reset">Törlés</button>
+          <button type="button" id="btn-braden-apply" class="btn btn-primary braden-btn-apply" disabled>
+            Még 7 kategória hiányzik
+          </button>
+        </div>
       </div>
     </div>
   </div>

@@ -1293,6 +1293,264 @@ body {
   box-shadow: var(--shadow-lg);
 }
 
+/* ==========================================================================
+   Braden Q Kalkulátor gomb és Modal
+   ========================================================================== */
+
+.btn-inline-calc {
+  appearance: none;
+  border: 1.6px solid var(--primary);
+  background: #F0F9FF;
+  color: var(--primary-dark);
+  border-radius: 999px;
+  padding: 7px 13px;
+  min-height: 38px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.btn-inline-calc:active {
+  background: var(--primary-light);
+}
+
+.overlay-sheet {
+  padding: 10px;
+  align-items: stretch;
+}
+
+.braden-modal-card {
+  width: 100%;
+  max-width: 680px;
+  max-height: calc(100dvh - 20px);
+  margin: auto;
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.18s ease-out;
+}
+
+.braden-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  background: linear-gradient(135deg, #0369A1 0%, #0F766E 100%);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.braden-modal-header .btn-icon-close {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.braden-modal-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.braden-modal-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.35;
+}
+
+.braden-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.braden-subscale {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.braden-subscale.answered {
+  border-color: var(--primary);
+}
+
+.braden-subscale-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.braden-subscale-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.braden-subscale-picked {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  color: var(--text-secondary);
+}
+
+.braden-subscale.answered .braden-subscale-picked {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.braden-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.braden-opt-btn {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  border: 1.6px solid var(--border);
+  background: var(--bg-subtle);
+  border-radius: 11px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.braden-opt-btn:active {
+  transform: scale(0.99);
+}
+
+.braden-opt-btn.selected {
+  background: #E0F2FE;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.16);
+}
+
+.braden-opt-pts {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #E2E8F0;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.braden-opt-btn.selected .braden-opt-pts {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.braden-opt-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.braden-opt-label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.braden-opt-desc {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.braden-modal-footer {
+  flex-shrink: 0;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: #FFFFFF;
+  border-top: 1.5px solid var(--border);
+  box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+}
+
+.braden-score-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.braden-score-meta {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.braden-score-risk {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.braden-score-risk.risk-high {
+  color: var(--danger);
+}
+
+.braden-score-risk.risk-low {
+  color: var(--success-text);
+}
+
+.braden-score-total {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+  white-space: nowrap;
+}
+
+.braden-footer-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+
+.braden-btn-reset {
+  min-height: 50px;
+  padding: 10px 16px;
+  font-size: 0.92rem;
+}
+
+.braden-btn-apply {
+  min-height: 50px;
+  padding: 10px 16px;
+  font-size: 0.98rem;
+}
+
 .lightbox-header {
   display: flex;
   align-items: center;

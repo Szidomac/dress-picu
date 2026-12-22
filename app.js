@@ -11,6 +11,80 @@
   const CONFIG = window.DRESS_PICU_CONFIG || {};
   const PHOTO_REGIONS = CONFIG.PHOTO_REGIONS || [];
 
+  // Hivatalos gyermekgyógyászati Braden Q skála (Quigley & Curley, 7 alskála, 1–4 pont)
+  const BRADEN_Q_SUBSCALES = [
+    {
+      key: 'mobilitas',
+      title: '1. Mobilitás',
+      options: [
+        { pts: 1, label: 'Teljesen mozdulatlan', desc: 'Segítség nélkül kismértékű test- vagy végtaghelyzet-változtatásra sem képes.' },
+        { pts: 2, label: 'Nagyon korlátozott', desc: 'Alkalmanként kis mozdulatot végez, de gyakori vagy jelentős helyzetváltoztatásra önállóan nem képes.' },
+        { pts: 3, label: 'Enyhén korlátozott', desc: 'Önállóan, gyakran végez kisebb test- vagy végtaghelyzet-változtatásokat.' },
+        { pts: 4, label: 'Nincs korlátozottság', desc: 'Segítség nélkül jelentős és gyakori helyzetváltoztatásra képes.' }
+      ]
+    },
+    {
+      key: 'aktivitas',
+      title: '2. Aktivitás',
+      options: [
+        { pts: 1, label: 'Ágyhoz kötött', desc: 'Teljes mértékben ágyhoz kötött.' },
+        { pts: 2, label: 'Székhez kötött', desc: 'Járásképessége súlyosan korlátozott vagy nincs; testsúlyát nem bírja el, csak segítséggel ültethető ki.' },
+        { pts: 3, label: 'Alkalmanként jár', desc: 'Napközben rövid távokat jár (segítséggel vagy anélkül), az idő nagy részét ágyban/székben tölti.' },
+        { pts: 4, label: 'Gyakran jár / koránál fogva még nem jár', desc: 'Naponta legalább 2× járkál, vagy életkora miatt még nem járó csecsemő/kisgyermek.' }
+      ]
+    },
+    {
+      key: 'erzekeles',
+      title: '3. Érzékelés',
+      options: [
+        { pts: 1, label: 'Teljesen korlátozott', desc: 'Csökkent tudatállapot vagy szedáció miatt fájdalomingerre sem reagál, vagy szinte az egész testen érzészavara van.' },
+        { pts: 2, label: 'Nagyon korlátozott', desc: 'Csak fájdalomingerre reagál (nyögés, nyugtalanság), vagy a test legalább felén csökkent a fájdalomérzés.' },
+        { pts: 3, label: 'Enyhén korlátozott', desc: 'Szóbeli felszólításra reagál, de nem mindig tudja jelezni a kényelmetlenséget; vagy 1–2 végtagon érzészavara van.' },
+        { pts: 4, label: 'Nincs korlátozottság', desc: 'Megfelelően reagál, nincs érzészavar, amely akadályozná a fájdalom vagy kényelmetlenség jelzését.' }
+      ]
+    },
+    {
+      key: 'nedvesseg',
+      title: '4. Nedvesség',
+      options: [
+        { pts: 1, label: 'Állandóan nedves', desc: 'A bőr szinte folyamatosan nedves (izzadás, vizelet, váladék); minden mozgatáskor nedvesség észlelhető.' },
+        { pts: 2, label: 'Gyakran nedves', desc: 'Gyakran, de nem állandóan nedves; műszakonként legalább 1× ágyneműcsere szükséges.' },
+        { pts: 3, label: 'Alkalmanként nedves', desc: 'Időnként nedves; naponta kb. 1× extra ágyneműcsere szükséges.' },
+        { pts: 4, label: 'Ritkán nedves', desc: 'A bőr általában száraz; csak rutin ágynemű- vagy pelenkacsere szükséges.' }
+      ]
+    },
+    {
+      key: 'surlodas',
+      title: '5. Súrlódás és nyíróerő',
+      options: [
+        { pts: 1, label: 'Jelentős probléma', desc: 'Spaszticitás, kontraktúra, viszketés vagy nyugtalanság miatt szinte állandó súrlódás; mozgatáskor a bőr dörzsölődik.' },
+        { pts: 2, label: 'Probléma', desc: 'Mozgatáshoz mérsékelt vagy maximális segítség kell, csúsztatás nélkül nem emelhető meg; gyakran lecsúszik.' },
+        { pts: 3, label: 'Lehetséges probléma', desc: 'Gyengén mozog vagy minimális segítség kell; mozgatáskor kis mértékű súrlódás előfordulhat.' },
+        { pts: 4, label: 'Nincs nyilvánvaló probléma', desc: 'Önállóan mozog és teljesen megemeli magát, végig megtartja testhelyzetét.' }
+      ]
+    },
+    {
+      key: 'taplalkozas',
+      title: '6. Táplálkozás',
+      options: [
+        { pts: 1, label: 'Nagyon gyenge', desc: 'Per os semmit nem kap (NPO) / >5 napja csak iv. folyadék, vagy albumin < 25 g/L (2,5 g/dL), ill. étkezés ≤1/3-át eszi meg.' },
+        { pts: 2, label: 'Valószínűleg elégtelen', desc: 'Folyékony étrend vagy szonda/TPN az életkori igény alatt, vagy albumin < 30 g/L (3,0 g/dL).' },
+        { pts: 3, label: 'Megfelelő', desc: 'Szondatáplálás/TPN fedezi az életkori kalória- és fehérjeigényt, vagy az étkezések több mint felét elfogyasztja.' },
+        { pts: 4, label: 'Kiváló', desc: 'Normál étrend, az életkornak megfelelő kalória- és fehérjebevitellel.' }
+      ]
+    },
+    {
+      key: 'perfuzio',
+      title: '7. Szöveti perfúzió és oxigenizáció',
+      options: [
+        { pts: 1, label: 'Súlyosan károsodott', desc: 'Hipotenziós (MAP < 50 Hgmm; újszülöttnél < 40 Hgmm) vagy fiziológiásan nem tolerálja a helyzetváltoztatást.' },
+        { pts: 2, label: 'Károsodott', desc: 'Normotenziós; SpO₂ < 95%, vagy Hgb < 100 g/L (10 g/dL), vagy kapilláris újratelődés > 2 mp, és szérum pH < 7,40.' },
+        { pts: 3, label: 'Megfelelő', desc: 'Normotenziós; SpO₂ < 95%, vagy Hgb < 100 g/L (10 g/dL), vagy kapilláris újratelődés > 2 mp, de a szérum pH normál.' },
+        { pts: 4, label: 'Kiváló', desc: 'Normotenziós; SpO₂ > 95%, normál Hgb és kapilláris újratelődés < 2 mp.' }
+      ]
+    }
+  ];
+
   // Alkalmazás állapot
   const state = {
     activeTab: 'bevonas',
@@ -21,6 +95,7 @@
     dropdownOpen: false,
     lastRandomizedId: '',
     deferredInstallPrompt: null,
+    bradenSelections: {},
     // Feltöltésre előkészített, tömörített fotók kulcs szerint:
     // { [key]: { dataUrl, base64, width, height, sizeKB, region, label } }
     photos: {}
@@ -57,6 +132,7 @@
     bevSzedacio: document.getElementById('bev-szedacio'),
     bevOdema: document.getElementById('bev-odema'),
     bevBraden: document.getElementById('bev-braden'),
+    btnOpenBradenCalc: document.getElementById('btn-open-braden-calc'),
     btnSubmitBevonas: document.getElementById('btn-submit-bevonas'),
     btnResetBevonas: document.getElementById('btn-reset-bevonas'),
 
@@ -108,6 +184,15 @@
     lookupDressingName: document.getElementById('lookup-dressing-name'),
     btnLookupClose: document.getElementById('btn-lookup-close'),
 
+    modalBradenCalc: document.getElementById('modal-braden-calc'),
+    bradenSubscalesContainer: document.getElementById('braden-subscales-container'),
+    bradenCalcProgress: document.getElementById('braden-calc-progress'),
+    bradenCalcRisk: document.getElementById('braden-calc-risk'),
+    bradenCalcTotal: document.getElementById('braden-calc-total'),
+    btnBradenClose: document.getElementById('btn-braden-close'),
+    btnBradenReset: document.getElementById('btn-braden-reset'),
+    btnBradenApply: document.getElementById('btn-braden-apply'),
+
     modalLightbox: document.getElementById('modal-lightbox'),
     lightboxTitle: document.getElementById('lightbox-title'),
     lightboxImg: document.getElementById('lightbox-img'),
@@ -126,6 +211,7 @@
     setupPwaSupport();
     setupTabs();
     setupQuickChips();
+    setupBradenCalculator();
     setupPatientCombobox();
     renderPhotoSlots();
     setupForms();
@@ -360,13 +446,14 @@
     el.btnViewGroup.addEventListener('click', handleViewGroupClick);
 
     el.kovId.addEventListener('focus', () => {
-      openDropdown();
+      const current = el.kovId.value.trim().toLowerCase();
+      const isExactMatch = current === '' || state.patients.some((id) => id.toLowerCase() === current);
+      openDropdown(isExactMatch);
     });
 
     el.kovId.addEventListener('input', () => {
       el.kovId.classList.remove('input-error');
-      openDropdown();
-      renderPatientListbox(el.kovId.value);
+      openDropdown(false);
       updateClearButton();
       updateCustomIdBadge();
     });
@@ -375,8 +462,8 @@
       if (state.dropdownOpen) {
         closeDropdown();
       } else {
-        el.kovId.focus();
-        openDropdown();
+        // A nyílra kattintva mindig az ÖSSZES beteg-ID jelenjen meg, még ha már be is van írva egy ID
+        openDropdown(true);
       }
     });
 
@@ -384,9 +471,8 @@
       el.kovId.value = '';
       updateClearButton();
       updateCustomIdBadge();
-      renderPatientListbox('');
       el.kovId.focus();
-      openDropdown();
+      openDropdown(true);
     });
 
     // Kívülre kattintás bezárja a legördülő listát
@@ -404,9 +490,9 @@
     });
   }
 
-  function openDropdown() {
+  function openDropdown(showAll) {
     state.dropdownOpen = true;
-    renderPatientListbox(el.kovId.value);
+    renderPatientListbox(showAll ? '' : el.kovId.value);
     el.patientListbox.classList.remove('hidden');
     el.kovId.setAttribute('aria-expanded', 'true');
   }
@@ -1031,6 +1117,7 @@
     el.bevDatum.value = getLocalTodayISO();
     el.formBevonas.querySelectorAll('.input-error').forEach((n) => n.classList.remove('input-error'));
     document.querySelectorAll('.chip-btn.active').forEach((c) => c.classList.remove('active'));
+    resetBradenCalculatorState();
   }
 
   function resetKovetesForm() {
@@ -1205,6 +1292,161 @@
 
   function closeGroupLookupModal() {
     el.modalGroupLookup.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  /* ========================================================================
+   * Interaktív Braden Q kalkulátor (7 alskála × 1–4 pont = 7–28 pont)
+   * ====================================================================== */
+
+  function setupBradenCalculator() {
+    renderBradenSubscales();
+    updateBradenCalculatorSummary();
+
+    el.btnOpenBradenCalc.addEventListener('click', openBradenCalculator);
+    el.btnBradenClose.addEventListener('click', closeBradenCalculator);
+    el.modalBradenCalc.addEventListener('click', (event) => {
+      if (event.target === el.modalBradenCalc) {
+        closeBradenCalculator();
+      }
+    });
+
+    el.btnBradenReset.addEventListener('click', () => {
+      resetBradenCalculatorState();
+    });
+
+    el.btnBradenApply.addEventListener('click', () => {
+      const { answeredCount, total } = getBradenCalcStats();
+      if (answeredCount < BRADEN_Q_SUBSCALES.length) return;
+      el.bevBraden.value = String(total);
+      el.bevBraden.classList.remove('input-error');
+      closeBradenCalculator();
+    });
+  }
+
+  function renderBradenSubscales() {
+    el.bradenSubscalesContainer.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+
+    BRADEN_Q_SUBSCALES.forEach((sub) => {
+      const card = document.createElement('div');
+      card.className = 'braden-subscale';
+      card.id = `braden-sub-${sub.key}`;
+
+      const optionsHtml = sub.options.map((opt) => `
+        <button type="button" class="braden-opt-btn" data-sub="${sub.key}" data-pts="${opt.pts}">
+          <span class="braden-opt-pts">${opt.pts}</span>
+          <span class="braden-opt-text">
+            <span class="braden-opt-label">${escapeHtml(opt.label)}</span>
+            <span class="braden-opt-desc">${escapeHtml(opt.desc)}</span>
+          </span>
+        </button>
+      `).join('');
+
+      card.innerHTML = `
+        <div class="braden-subscale-head">
+          <h3 class="braden-subscale-title">${escapeHtml(sub.title)}</h3>
+          <span class="braden-subscale-picked" id="braden-picked-${sub.key}">Nincs kiválasztva</span>
+        </div>
+        <div class="braden-options">${optionsHtml}</div>
+      `;
+
+      fragment.appendChild(card);
+    });
+
+    el.bradenSubscalesContainer.appendChild(fragment);
+
+    el.bradenSubscalesContainer.addEventListener('click', (event) => {
+      const btn = event.target.closest('.braden-opt-btn');
+      if (!btn) return;
+      const subKey = btn.dataset.sub;
+      const pts = Number(btn.dataset.pts);
+      selectBradenOption(subKey, pts);
+    });
+  }
+
+  function selectBradenOption(subKey, pts) {
+    state.bradenSelections[subKey] = pts;
+
+    const card = document.getElementById(`braden-sub-${subKey}`);
+    const pickedBadge = document.getElementById(`braden-picked-${subKey}`);
+    if (card) {
+      card.classList.add('answered');
+      card.querySelectorAll('.braden-opt-btn').forEach((btn) => {
+        btn.classList.toggle('selected', Number(btn.dataset.pts) === pts);
+      });
+    }
+    if (pickedBadge) {
+      pickedBadge.textContent = `${pts} pont`;
+    }
+
+    updateBradenCalculatorSummary();
+  }
+
+  function getBradenCalcStats() {
+    let answeredCount = 0;
+    let total = 0;
+    BRADEN_Q_SUBSCALES.forEach((sub) => {
+      const val = state.bradenSelections[sub.key];
+      if (typeof val === 'number') {
+        answeredCount += 1;
+        total += val;
+      }
+    });
+    return { answeredCount, total };
+  }
+
+  function updateBradenCalculatorSummary() {
+    const totalSubscales = BRADEN_Q_SUBSCALES.length;
+    const { answeredCount, total } = getBradenCalcStats();
+    const remaining = totalSubscales - answeredCount;
+
+    el.bradenCalcProgress.textContent = `Kitöltve: ${answeredCount} / ${totalSubscales} kategória`;
+    el.bradenCalcTotal.textContent = `${total} pont`;
+
+    if (remaining === 0) {
+      el.btnBradenApply.disabled = false;
+      el.btnBradenApply.textContent = `Pontszám beírása: ${total} pont`;
+      el.bradenCalcRisk.classList.remove('hidden', 'risk-high', 'risk-low');
+      if (total <= 16) {
+        el.bradenCalcRisk.textContent = 'Fokozott decubitus-kockázat (≤ 16 pont)';
+        el.bradenCalcRisk.classList.add('risk-high');
+      } else {
+        el.bradenCalcRisk.textContent = 'Alacsonyabb kockázat (> 16 pont)';
+        el.bradenCalcRisk.classList.add('risk-low');
+      }
+    } else {
+      el.btnBradenApply.disabled = true;
+      el.btnBradenApply.textContent = `Még ${remaining} kategória hiányzik`;
+      el.bradenCalcRisk.classList.add('hidden');
+      el.bradenCalcRisk.textContent = '';
+    }
+  }
+
+  function resetBradenCalculatorState() {
+    state.bradenSelections = {};
+    BRADEN_Q_SUBSCALES.forEach((sub) => {
+      const card = document.getElementById(`braden-sub-${sub.key}`);
+      const pickedBadge = document.getElementById(`braden-picked-${sub.key}`);
+      if (card) {
+        card.classList.remove('answered');
+        card.querySelectorAll('.braden-opt-btn.selected').forEach((b) => b.classList.remove('selected'));
+      }
+      if (pickedBadge) {
+        pickedBadge.textContent = 'Nincs kiválasztva';
+      }
+    });
+    updateBradenCalculatorSummary();
+  }
+
+  function openBradenCalculator() {
+    el.modalBradenCalc.classList.remove('hidden');
+    el.bradenSubscalesContainer.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeBradenCalculator() {
+    el.modalBradenCalc.classList.add('hidden');
     document.body.style.overflow = '';
   }
 
