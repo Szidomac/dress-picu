@@ -87,11 +87,6 @@
     randGroupBanner: document.getElementById('rand-group-banner'),
     randGroupName: document.getElementById('rand-group-name'),
     randDressingName: document.getElementById('rand-dressing-name'),
-    randGroupInstruction: document.getElementById('rand-group-instruction'),
-    randDatum: document.getElementById('rand-datum'),
-    randBraden: document.getElementById('rand-braden'),
-    randFilename: document.getElementById('rand-filename'),
-    randTimestamp: document.getElementById('rand-timestamp'),
     btnRandGoFollowup: document.getElementById('btn-rand-go-followup'),
     btnRandClose: document.getElementById('btn-rand-close'),
 
@@ -1084,20 +1079,10 @@
     if (isIntervencios) {
       el.randGroupBanner.classList.add('group-intervencios');
       el.randDressingName.textContent = 'Kötszer: Mepilex Border Flex';
-      el.randGroupInstruction.textContent = 'Az intervenciós csoportra „Mepilex Border Flex” kötszert helyezzen fel!';
     } else {
       el.randGroupBanner.classList.add('group-kontroll');
       el.randDressingName.textContent = 'Kötszer: Permafoam Classic';
-      el.randGroupInstruction.textContent = 'A kontroll csoportra „Permafoam Classic” kötszert helyezzen fel!';
     }
-
-    el.randDatum.textContent = res.datum || '—';
-    // 0 Braden Q pontszám pontos megjelenítése
-    el.randBraden.textContent = (res.bradenQ === '' || res.bradenQ === null || res.bradenQ === undefined)
-      ? 'Nincs megadva'
-      : String(res.bradenQ);
-    el.randFilename.textContent = res.fileName || '—';
-    el.randTimestamp.textContent = res.feldolgozva || '—';
 
     el.modalRandomization.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
