@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0369A1" />
+  <meta name="description" content="DRESS-PICU – Gyermekintenzív osztályos decubitus-megelőzési klinikai kutatás adat- és fotórögzítő PWA." />
+
+  <!-- PWA & iOS Főképernyőhöz adás meta tagek -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DRESS-PICU" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <title>DRESS-PICU – Klinikai Adatrögzítő</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Felső klinikai fejléc -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect width="40" height="40" rx="10" fill="rgba(255,255,255,0.16)" />
+            <path d="M20 6L31 10.2V19.6C31 26.8 26.3 32.1 20 34.8C13.7 32.1 9 26.8 9 19.6V10.2L20 6Z" fill="#FFFFFF" />
+            <rect x="17.8" y="13.2" width="4.4" height="13.2" rx="1.2" fill="#0369A1" />
+            <rect x="13.4" y="17.6" width="13.2" height="4.4" rx="1.2" fill="#0369A1" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">DRESS-PICU</h1>
+          <p class="brand-subtitle">PICU Decubitus Klinikai Kutatás</p>
+        </div>
+      </div>
+
+      <div id="network-status" class="status-pill status-online" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="network-status-text">Online</span>
+      </div>
+    </div>
+
+    <!-- Fülváltó navigáció (kesztyűbarát, nagy gombok) -->
+    <nav class="tab-bar" role="tablist" aria-label="Űrlapok">
+      <button
+        type="button"
+        id="tab-bevonas"
+        class="tab-btn active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-bevonas"
+      >
+        <svg class="tab-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <line x1="19" y1="8" x2="19" y2="14" />
+          <line x1="22" y1="11" x2="16" y2="11" />
+        </svg>
+        <span>Bevonás</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-kovetes"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-kovetes"
+      >
+        <svg class="tab-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+        <span>Napi követés</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- Konfigurációs figyelmeztetés, ha még nincs beállítva a Web App URL -->
+    <div id="config-warning" class="banner banner-warning hidden" role="alert">
+      <strong>Beállítás szükséges:</strong> A <code>config.js</code> fájlban még nincs megadva a Google Apps Script Web App URL-je. A mentés addig nem fog működni.
+    </div>
+
+    <!-- Android PWA telepítő sáv (automatikusan megjelenik, ha támogatott) -->
+    <div id="install-banner" class="banner banner-info install-banner hidden">
+      <div class="install-banner-text">
+        <strong>Telepítés a telefonra</strong>
+        <span>Adja a főképernyőhöz az 1 érintéssel történő eléréshez.</span>
+      </div>
+      <div class="install-banner-actions">
+        <button type="button" id="btn-install-pwa" class="btn btn-sm btn-primary">Telepítés</button>
+        <button type="button" id="btn-dismiss-install" class="btn-icon-close" aria-label="Bezárás">&times;</button>
+      </div>
+    </div>
+
+    <!-- Globális visszajelző sáv -->
+    <div id="global-alert" class="banner hidden" role="alert" aria-live="assertive"></div>
+
+    <!-- =================================================================== -->
+    <!-- A) BEVONÁS FÜL (Bevonas munkalap, A–Q oszlopok)                     -->
+    <!-- =================================================================== -->
+    <section id="panel-bevonas" class="tab-panel active" role="tabpanel" aria-labelledby="tab-bevonas">
+      <form id="form-bevonas" novalidate>
+        <!-- 1. Szekció: Beteg azonosítás és alapadatok -->
+        <div class="card">
+          <div class="card-header">
+            <span class="step-badge">1</span>
+            <div>
+              <h2 class="card-title">Beteg azonosítás és alapadatok</h2>
+              <p class="card-desc">A csillaggal (*) jelölt mező megadása kötelező.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="bev-id" class="field-label">
+              Beteg ID <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="bev-id"
+              name="id"
+              class="text-input input-strong"
+              placeholder="pl. PICU-001"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              required
+            />
+            <p class="field-hint">Egyedi betegkód (a Google Drive mappa és a fájlok neve is ez lesz).</p>
+          </div>
+
+          <div class="field-group">
+            <label for="bev-datum" class="field-label">Dátum</label>
+            <input type="date" id="bev-datum" name="datum" class="text-input" required />
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" id="lbl-nem">Nem</span>
+            <div class="segmented-control" role="radiogroup" aria-labelledby="lbl-nem">
+              <label class="seg-option">
+                <input type="radio" name="nem" value="Fiú" />
+                <span class="seg-label">Fiú</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="nem" value="Lány" />
+                <span class="seg-label">Lány</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field-group">
+              <label for="bev-eletkor" class="field-label">Életkor</label>
+              <input
+                type="text"
+                id="bev-eletkor"
+                name="eletkor"
+                class="text-input"
+                placeholder="pl. 3 év vagy 8 hó"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="bev-bmi" class="field-label">BMI</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                id="bev-bmi"
+                name="bmi"
+                class="text-input"
+                placeholder="pl. 16,4"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Szekció: Laboratóriumi paraméterek -->
+        <div class="card">
+          <div class="card-header">
+            <span class="step-badge">2</span>
+            <div>
+              <h2 class="card-title">Laboratóriumi értékek</h2>
+              <p class="card-desc">Tizedesvessző és tizedespont egyaránt elfogadott.</p>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field-group">
+              <label for="bev-hemoglobin" class="field-label">Hemoglobin</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                id="bev-hemoglobin"
+                name="hemoglobin"
+                class="text-input"
+                placeholder="pl. 112"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="bev-albumin" class="field-label">Albumin</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                id="bev-albumin"
+                name="albumin"
+                class="text-input"
+                placeholder="pl. 34,5"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Szekció: Intenzív terápiás támogatás -->
+        <div class="card">
+          <div class="card-header">
+            <span class="step-badge">3</span>
+            <div>
+              <h2 class="card-title">Intenzív terápiás támogatás</h2>
+              <p class="card-desc">Gyógyszeres és keringési támogatás részletei.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="bev-keringes" class="field-label">Keringéstámogatás</label>
+            <input
+              type="text"
+              id="bev-keringes"
+              name="keringestamogatas"
+              class="text-input"
+              placeholder="pl. Nincs / Inotróp / ECMO"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="bev-relaxans" class="field-label">Relaxánsok</label>
+            <input
+              type="text"
+              id="bev-relaxans"
+              name="relaxansok"
+              class="text-input"
+              placeholder="pl. Nincs / Rocuronium"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="bev-vazopresszor" class="field-label">Vazopresszorok</label>
+            <input
+              type="text"
+              id="bev-vazopresszor"
+              name="vazopresszorok"
+              class="text-input"
+              placeholder="pl. Nincs / Noradrenalin"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="bev-szedacio" class="field-label">Szedáció mélysége</label>
+            <input
+              type="text"
+              id="bev-szedacio"
+              name="szedacioMelysege"
+              class="text-input"
+              placeholder="pl. RASS -2 / COMFORT-B 14"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <!-- 4. Szekció: Klinikai állapot, Braden Q és randomizáció -->
+        <div class="card">
+          <div class="card-header">
+            <span class="step-badge">4</span>
+            <div>
+              <h2 class="card-title">Klinikai állapot és kockázatbecslés</h2>
+              <p class="card-desc">Ödéma, társállapotok, Braden Q pontszám és sorsolás.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="bev-odema" class="field-label">Ödéma</label>
+            <input
+              type="text"
+              id="bev-odema"
+              name="odema"
+              class="text-input"
+              placeholder="Válasszon alább vagy írja be..."
+              autocomplete="off"
+            />
+            <div class="quick-chips" role="group" aria-label="Ödéma gyorsválasztó">
+              <button type="button" class="chip-btn" data-target="bev-odema" data-value="Nincs">Nincs</button>
+              <button type="button" class="chip-btn" data-target="bev-odema" data-value="Enyhe">Enyhe</button>
+              <button type="button" class="chip-btn" data-target="bev-odema" data-value="Mérsékelt">Mérsékelt</button>
+              <button type="button" class="chip-btn" data-target="bev-odema" data-value="Kifejezett">Kifejezett</button>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field-group">
+              <span class="field-label" id="lbl-verzes">Vérzés</span>
+              <div class="segmented-control segmented-yesno" role="radiogroup" aria-labelledby="lbl-verzes">
+                <label class="seg-option">
+                  <input type="radio" name="verzes" value="Nem" checked />
+                  <span class="seg-label">Nem</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="verzes" value="Igen" />
+                  <span class="seg-label">Igen</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" id="lbl-diabetes">Diabetes</span>
+              <div class="segmented-control segmented-yesno" role="radiogroup" aria-labelledby="lbl-diabetes">
+                <label class="seg-option">
+                  <input type="radio" name="diabetes" value="Nem" checked />
+                  <span class="seg-label">Nem</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="diabetes" value="Igen" />
+                  <span class="seg-label">Igen</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="bev-braden" class="field-label">Braden Q pontszám</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="bev-braden"
+              name="bradenQ"
+              class="text-input input-strong"
+              placeholder="pl. 16 (a 0 is érvényes érték)"
+              autocomplete="off"
+            />
+            <p class="field-hint">Számérték – a <strong>0</strong> is érvényes pontszámként rögzítésre kerül.</p>
+          </div>
+
+          <!-- Automatikus, nem szerkeszthető randomizációs tájékoztató -->
+          <div class="randomization-box" aria-label="Csoport automatikus randomizáció">
+            <div class="randomization-box-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <div>
+              <div class="randomization-box-title">Csoport: Automatikus randomizáció (nem szerkeszthető)</div>
+              <p class="randomization-box-desc">
+                Mentéskor a rendszer 50–50% eséllyel kisorsolja a <strong>Kontroll</strong> vagy az <strong>Intervenciós</strong> csoportot, majd kiemelt ablakban azonnal megjeleníti a kötszerválasztáshoz.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beküldés gombok -->
+        <div class="form-actions">
+          <button type="submit" id="btn-submit-bevonas" class="btn btn-primary btn-lg btn-block">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            <span>Bevonás mentése és randomizáció</span>
+          </button>
+
+          <button type="button" id="btn-reset-bevonas" class="btn btn-ghost btn-block">
+            Űrlap mezőinek törlése
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- B) NAPI KÖVETÉS FÜL (Napi_kovetes munkalap, A–K oszlopok)           -->
+    <!-- =================================================================== -->
+    <section id="panel-kovetes" class="tab-panel" role="tabpanel" aria-labelledby="tab-kovetes" hidden>
+      <form id="form-kovetes" novalidate>
+        <!-- 1. Szekció: Betegkód és dátum -->
+        <div class="card">
+          <div class="card-header">
+            <span class="step-badge">1</span>
+            <div>
+              <h2 class="card-title">Beteg kiválasztása és dátum</h2>
+              <p class="card-desc">Válasszon a már bevont betegek listájából, vagy írja be az ID-t.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="kov-id" class="field-label">
+                Beteg ID <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <button type="button" id="btn-refresh-patients" class="btn-inline-refresh" title="Beteglista frissítése">
+                <svg id="refresh-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10" />
+                  <polyline points="1 20 1 14 7 14" />
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
+                <span>Lista frissítése</span>
+              </button>
+            </div>
+
+            <!-- Kereshető, legördülő és szabadon beírható Beteg ID választó -->
+            <div class="combobox" id="patient-combobox">
+              <div class="combobox-input-wrap">
+                <input
+                  type="text"
+                  id="kov-id"
+                  name="id"
+                  class="text-input input-strong combobox-input"
+                  placeholder="Keresés vagy betegkód beírása..."
+                  autocomplete="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="patient-listbox"
+                  required
+                />
+                <button type="button" id="btn-clear-kov-id" class="combobox-clear hidden" aria-label="Beteg ID törlése">&times;</button>
+                <button type="button" id="btn-toggle-dropdown" class="combobox-toggle" aria-label="Beteglista megnyitása">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+              </div>
+              <ul id="patient-listbox" class="combobox-list hidden" role="listbox" aria-label="Bevont betegek listája"></ul>
+            </div>
+
+            <div class="patient-list-meta">
+              <span id="patient-list-status" class="field-hint">Beteglista betöltése...</span>
+              <span id="custom-id-badge" class="pill-badge pill-amber hidden">Kézzel beírt ID</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="kov-datum" class="field-label">Dátum</label>
+            <input type="date" id="kov-datum" name="datum" class="text-input" required />
+          </div>
+        </div>
+
+        <!-- 2. Szekció: 5 külön fotófeltöltő régió -->
+        <div class="card">
+          <div class="card-header card-header-between">
+            <div class="card-header-left">
+              <span class="step-badge">2</span>
+              <div>
+                <h2 class="card-title">Bőrterületek fotózása</h2>
+                <p class="card-desc">Közvetlen kamerázás, automatikus képtömörítéssel (max. 1600 px).</p>
+              </div>
+            </div>
+            <div id="photo-summary-badge" class="photo-counter-badge">0 / 5 fotó</div>
+          </div>
+
+          <!-- A 5 régió kártyát a JS hozza létre a config.js alapján -->
+          <div id="photo-slots-container" class="photo-slots-grid"></div>
+        </div>
+
+        <!-- 3. Szekció: Bőrvizsgálati észrevételek -->
+        <div class="card">
+          <div class="card-header">
+            <span class="step-badge">3</span>
+            <div>
+              <h2 class="card-title">Klinikai észrevételek</h2>
+              <p class="card-desc">A szöveges észrevételek .txt fájlként is mentésre kerülnek.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" id="lbl-nyomasra">Nyomásra elhalványodó</span>
+            <div class="segmented-control segmented-yesno" role="radiogroup" aria-labelledby="lbl-nyomasra">
+              <label class="seg-option">
+                <input type="radio" name="nyomasraElhalvanyodo" value="false" checked />
+                <span class="seg-label">Nem</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="nyomasraElhalvanyodo" value="true" />
+                <span class="seg-label">Igen</span>
+              </label>
+            </div>
+            <p class="field-hint">A táblázat I oszlopában automatikusan <code>TRUE</code> (Igen) vagy <code>FALSE</code> (Nem) értékként tárolódik.</p>
+          </div>
+
+          <div class="field-group">
+            <label for="kov-tapasztalatok" class="field-label">Egyéb tapasztalatok</label>
+            <textarea
+              id="kov-tapasztalatok"
+              name="egyebTapasztalatok"
+              class="text-input textarea-input"
+              rows="4"
+              placeholder="Bőrpír, kötszer tapadása, bőrintegritás, egyéb ápolási megjegyzések..."
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Beküldés gombok -->
+        <div class="form-actions">
+          <button type="submit" id="btn-submit-kovetes" class="btn btn-teal btn-lg btn-block">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Napi követés és fotók mentése</span>
+          </button>
+
+          <button type="button" id="btn-reset-kovetes" class="btn btn-ghost btn-block">
+            Napi követés űrlap törlése
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>DRESS-PICU Klinikai Kutatás</span>
+    <span>&bull;</span>
+    <span>Közvetlen Google Drive &amp; Sheets mentés</span>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- TÖLTÉSJELZŐ OVERLAY (dupla beküldés elleni védelemmel)                -->
+  <!-- ===================================================================== -->
+  <div id="loading-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loading-title">
+    <div class="loading-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <h3 id="loading-title" class="loading-title">Mentés és képek feltöltése folyamatban...</h3>
+      <p id="loading-subtitle" class="loading-subtitle">Kérjük, várjon és ne zárja be az ablakot.</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- RANDOMIZÁCIÓS EREDMÉNY MODAL (Bevonás után kiemelten!)                -->
+  <!-- ===================================================================== -->
+  <div id="modal-randomization" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rand-modal-title">
+    <div class="modal-card">
+      <div class="modal-success-chip">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span>Bevonás sikeresen rögzítve</span>
+      </div>
+
+      <h2 id="rand-modal-title" class="modal-heading">Kisorsolt kutatási csoport</h2>
+      <p class="modal-patient-line">Beteg ID: <strong id="rand-patient-id">—</strong></p>
+
+      <div id="rand-group-banner" class="group-result-banner">
+        <span class="group-result-eyebrow">KIJELÖLT CSOPORT</span>
+        <div id="rand-group-name" class="group-result-name">—</div>
+        <p id="rand-group-instruction" class="group-result-instruction"></p>
+      </div>
+
+      <dl class="modal-summary-list">
+        <div class="modal-summary-row">
+          <dt>Dátum</dt>
+          <dd id="rand-datum">—</dd>
+        </div>
+        <div class="modal-summary-row">
+          <dt>Braden Q pontszám</dt>
+          <dd id="rand-braden">—</dd>
+        </div>
+        <div class="modal-summary-row">
+          <dt>Mentett adatlap</dt>
+          <dd id="rand-filename" class="mono-text">—</dd>
+        </div>
+        <div class="modal-summary-row">
+          <dt>Feldolgozva</dt>
+          <dd id="rand-timestamp">—</dd>
+        </div>
+      </dl>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-rand-go-followup" class="btn btn-teal btn-lg btn-block">
+          Tovább a napi követéshez ezzel a beteggel
+        </button>
+        <button type="button" id="btn-rand-close" class="btn btn-outline btn-lg btn-block">
+          Értettem, bezárás
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NAPI KÖVETÉS SIKERES MENTÉS MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-kovetes-success" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="kov-modal-title">
+    <div class="modal-card">
+      <div class="modal-success-chip">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span>Sikeres mentés</span>
+      </div>
+
+      <h2 id="kov-modal-title" class="modal-heading">Napi követés rögzítve</h2>
+      <p class="modal-patient-line">Beteg ID: <strong id="kov-res-id">—</strong></p>
+
+      <dl class="modal-summary-list">
+        <div class="modal-summary-row">
+          <dt>Sor azonosító</dt>
+          <dd id="kov-res-sorid" class="mono-text">—</dd>
+        </div>
+        <div class="modal-summary-row">
+          <dt>Dátum</dt>
+          <dd id="kov-res-datum">—</dd>
+        </div>
+        <div class="modal-summary-row">
+          <dt>Mentett fotók</dt>
+          <dd id="kov-res-photos">—</dd>
+        </div>
+        <div class="modal-summary-row">
+          <dt>Észrevételek fájl</dt>
+          <dd id="kov-res-notes" class="mono-text">—</dd>
+        </div>
+        <div class="modal-summary-row">
+          <dt>Feldolgozva</dt>
+          <dd id="kov-res-timestamp">—</dd>
+        </div>
+      </dl>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-kov-success-close" class="btn btn-primary btn-lg btn-block">
+          Rendben, új rögzítés
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOTÓ NAGYÍTÁS (ELŐNÉZET) LIGHTBOX                                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-lightbox" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-card">
+      <div class="lightbox-header">
+        <h3 id="lightbox-title" class="lightbox-title">Fotó előnézet</h3>
+        <button type="button" id="btn-lightbox-close" class="btn-icon-close" aria-label="Előnézet bezárása">&times;</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="Feltöltött bőrfotó előnézete" />
+      </div>
+      <p id="lightbox-meta" class="lightbox-meta"></p>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

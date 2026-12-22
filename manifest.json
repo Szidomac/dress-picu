@@ -1,0 +1,33 @@
+{
+  "name": "DRESS-PICU – Decubitus Kutatás",
+  "short_name": "DRESS-PICU",
+  "description": "Gyermekintenzív osztályos (PICU) decubitus-megelőzési klinikai kutatás adat- és fotórögzítő alkalmazása.",
+  "lang": "hu",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F5F9",
+  "theme_color": "#0369A1",
+  "categories": ["medical", "health", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
