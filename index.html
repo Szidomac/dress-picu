@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
 
   <title>DRESS-PICU – Klinikai Adatrögzítő</title>
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body>
   <!-- Felső klinikai fejléc -->
@@ -239,6 +239,7 @@
               id="bev-szedacio"
               name="szedacioMelysege"
               class="text-input"
+              placeholder="COMFORT-B pontszám"
               autocomplete="off"
             />
           </div>
@@ -303,7 +304,9 @@
 
           <div class="field-group">
             <div class="label-row">
-              <label for="bev-braden" class="field-label">Braden Q pontszám</label>
+              <label for="bev-braden" class="field-label">
+                Braden Q pontszám <span class="required-mark" aria-hidden="true">*</span>
+              </label>
               <button type="button" id="btn-open-braden-calc" class="btn-inline-calc">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="4" y="2" width="16" height="20" rx="2" />
@@ -326,6 +329,7 @@
               name="bradenQ"
               class="text-input input-strong"
               autocomplete="off"
+              required
             />
             <p class="field-hint">Számérték – a <strong>0</strong> is érvényes, vagy számolja ki a fenti <strong>Braden Q kalkulátorral</strong> (7–28 pont).</p>
           </div>
@@ -653,6 +657,30 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- BEÉPÍTETT KAMERA MODAL (nem ment a telefon Galériájába!)              -->
+  <!-- ===================================================================== -->
+  <div id="modal-camera" class="camera-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="camera-region-title">
+    <div class="camera-top-bar">
+      <div class="camera-top-info">
+        <div id="camera-region-title" class="camera-region-title">Fotózás</div>
+        <div class="camera-reminder">Centi a bőrterület mellé! Arc, név és kötszer széle ne látszódjon!</div>
+      </div>
+      <button type="button" id="btn-camera-close" class="camera-close-btn" aria-label="Kamera bezárása">&times;</button>
+    </div>
+
+    <div class="camera-viewport">
+      <video id="camera-video" class="camera-video" autoplay playsinline muted></video>
+      <div id="camera-status-msg" class="camera-status-msg">Kamera indítása...</div>
+    </div>
+
+    <div class="camera-controls">
+      <button type="button" id="btn-camera-capture" class="camera-shutter-btn" aria-label="Fotó készítése" disabled>
+        <span class="camera-shutter-inner"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- FOTÓ NAGYÍTÁS (ELŐNÉZET) LIGHTBOX                                     -->
   <!-- ===================================================================== -->
   <div id="modal-lightbox" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
@@ -668,7 +696,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=13"></script>
-  <script src="./app.js?v=13"></script>
+  <script src="./config.js?v=15"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>

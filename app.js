@@ -96,6 +96,8 @@
     lastRandomizedId: '',
     deferredInstallPrompt: null,
     bradenSelections: {},
+    activeCameraRegion: null,
+    cameraStream: null,
     // Feltöltésre előkészített, tömörített fotók kulcs szerint:
     // { [key]: { dataUrl, base64, width, height, sizeKB, region, label } }
     photos: {}
@@ -192,6 +194,13 @@
     btnBradenReset: document.getElementById('btn-braden-reset'),
     btnBradenApply: document.getElementById('btn-braden-apply'),
 
+    modalCamera: document.getElementById('modal-camera'),
+    cameraRegionTitle: document.getElementById('camera-region-title'),
+    cameraVideo: document.getElementById('camera-video'),
+    cameraStatusMsg: document.getElementById('camera-status-msg'),
+    btnCameraClose: document.getElementById('btn-camera-close'),
+    btnCameraCapture: document.getElementById('btn-camera-capture'),
+
     modalLightbox: document.getElementById('modal-lightbox'),
     lightboxTitle: document.getElementById('lightbox-title'),
     lightboxImg: document.getElementById('lightbox-img'),
@@ -213,6 +222,7 @@
     setupBradenCalculator();
     setupPatientCombobox();
     renderPhotoSlots();
+    setupInAppCamera();
     setupForms();
     setupModals();
 
@@ -582,20 +592,13 @@
           <span class="photo-slot-status" id="status-${def.key}">Nincs fotó</span>
         </div>
 
-        <!-- Közvetlen hátsó kamera bemenet (accept="image/*" capture="environment") -->
+        <!-- Tartalék közvetlen hátsó kamera bemenet (accept="image/*" capture="environment") -->
         <input
           type="file"
           id="cam-input-${def.key}"
           class="file-input-hidden"
           accept="image/*"
           capture="environment"
-        />
-        <!-- Opcionális galéria bemenet -->
-        <input
-          type="file"
-          id="gal-input-${def.key}"
-          class="file-input-hidden"
-          accept="image/*"
         />
 
         <div class="photo-capture-row" id="capture-row-${def.key}">
@@ -605,9 +608,6 @@
               <circle cx="12" cy="13" r="4" />
             </svg>
             <span>Fotózás (${escapeHtml(def.label)})</span>
-          </button>
-          <button type="button" class="btn-gallery" data-action="gallery" data-key="${def.key}" title="Kép kiválasztása galériából">
-            Galéria
           </button>
         </div>
 
@@ -630,22 +630,17 @@
 
     el.photoSlotsContainer.appendChild(fragment);
 
-    // Eseménykezelők bekötése minden régióhoz
+    // Tartalék file-input eseménykezelők (ha a beépített kamera nem érhető el)
     PHOTO_REGIONS.forEach((def) => {
       const camInput = document.getElementById(`cam-input-${def.key}`);
-      const galInput = document.getElementById(`gal-input-${def.key}`);
-
-      const handleFileChange = async (event) => {
+      camInput.addEventListener('change', async (event) => {
         const input = event.target;
         const file = input.files && input.files[0];
         if (!file) return;
         await processSelectedPhoto(def, file);
         // KRITIKUS iOS Safari-hoz: azonos fájlnév (image.jpg) újrafotózásához törölni kell a value-t
         input.value = '';
-      };
-
-      camInput.addEventListener('change', handleFileChange);
-      galInput.addEventListener('change', handleFileChange);
+      });
     });
 
     el.photoSlotsContainer.addEventListener('click', (event) => {
@@ -655,15 +650,182 @@
       const key = btn.dataset.key;
 
       if (action === 'camera') {
-        document.getElementById(`cam-input-${key}`).click();
-      } else if (action === 'gallery') {
-        document.getElementById(`gal-input-${key}`).click();
+        const def = PHOTO_REGIONS.find((r) => r.key === key);
+        if (def) openInAppCamera(def);
       } else if (action === 'delete') {
         removePhoto(key);
       } else if (action === 'lightbox') {
         openLightbox(key);
       }
     });
+
+    updatePhotoSummaryBadge();
+  }
+
+  /* ========================================================================
+   * Beépített, Galéria-mentes kamera (getUserMedia -> Canvas, 0 helyi mentés)
+   * ====================================================================== */
+
+  function setupInAppCamera() {
+    el.btnCameraClose.addEventListener('click', closeInAppCamera);
+    el.btnCameraCapture.addEventListener('click', captureInAppPhoto);
+
+    // Háttérbe tételkor vagy oldal elhagyásakor azonnal leállítjuk a kamerát
+    window.addEventListener('pagehide', closeInAppCamera);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.cameraStream) {
+        closeInAppCamera();
+      }
+    });
+  }
+
+  async function openInAppCamera(def) {
+    hideGlobalAlert();
+
+    // Ha a böngésző nem támogatja a beépített élő kamerát, a közvetlen capture="environment" bemenetre esünk vissza
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      document.getElementById(`cam-input-${def.key}`).click();
+      return;
+    }
+
+    stopCameraStream();
+    state.activeCameraRegion = def;
+    el.cameraRegionTitle.textContent = def.label;
+    el.cameraStatusMsg.textContent = 'Hátsó kamera indítása...';
+    el.cameraStatusMsg.classList.remove('hidden');
+    el.btnCameraCapture.disabled = true;
+    el.modalCamera.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    try {
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+      } catch (_highResErr) {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+      }
+
+      // Ha közben bezárta a felhasználó
+      if (!state.activeCameraRegion || el.modalCamera.classList.contains('hidden')) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+
+      state.cameraStream = stream;
+      el.cameraVideo.srcObject = stream;
+      await el.cameraVideo.play();
+
+      el.cameraStatusMsg.classList.add('hidden');
+      el.btnCameraCapture.disabled = false;
+    } catch (err) {
+      console.warn('Beépített kamera nem indítható, tartalék kamerára váltás:', err);
+      closeInAppCamera();
+      // Tartalék: közvetlen telefonos kamera (capture="environment", Galéria nélkül)
+      document.getElementById(`cam-input-${def.key}`).click();
+    }
+  }
+
+  function captureInAppPhoto() {
+    const def = state.activeCameraRegion;
+    const video = el.cameraVideo;
+    if (!def || !video || !video.videoWidth || !video.videoHeight) return;
+
+    const maxDim = CONFIG.IMAGE_MAX_DIMENSION || 1600;
+    const quality = CONFIG.IMAGE_JPEG_QUALITY || 0.8;
+    const canvas = document.createElement('canvas');
+
+    try {
+      const sourceWidth = video.videoWidth;
+      const sourceHeight = video.videoHeight;
+      const scale = Math.min(1, maxDim / Math.max(sourceWidth, sourceHeight));
+      const targetWidth = Math.max(1, Math.round(sourceWidth * scale));
+      const targetHeight = Math.max(1, Math.round(sourceHeight * scale));
+
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) {
+        throw new Error('A böngésző Canvas motorja nem elérhető.');
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, targetWidth, targetHeight);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      const commaIdx = dataUrl.indexOf(',');
+      const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+      const byteLength = Math.floor((base64.length * 3) / 4);
+      const sizeKB = Math.max(1, Math.round(byteLength / 1024));
+
+      applyCapturedPhotoToSlot(def, {
+        dataUrl,
+        base64,
+        width: targetWidth,
+        height: targetHeight,
+        sizeKB
+      });
+    } catch (err) {
+      console.error('Beépített kamera mentési hiba:', err);
+      showGlobalAlert('error', `A(z) ${def.label} fotó készítése nem sikerült: ${err.message}`);
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+      closeInAppCamera();
+    }
+  }
+
+  function stopCameraStream() {
+    if (state.cameraStream) {
+      state.cameraStream.getTracks().forEach((track) => track.stop());
+      state.cameraStream = null;
+    }
+    if (el.cameraVideo) {
+      el.cameraVideo.srcObject = null;
+    }
+  }
+
+  function closeInAppCamera() {
+    stopCameraStream();
+    state.activeCameraRegion = null;
+    el.btnCameraCapture.disabled = true;
+    el.modalCamera.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  function applyCapturedPhotoToSlot(def, compressed) {
+    state.photos[def.key] = {
+      ...compressed,
+      region: def.region,
+      label: def.label
+    };
+
+    const slot = document.getElementById(`slot-${def.key}`);
+    const captureRow = document.getElementById(`capture-row-${def.key}`);
+    const previewWrap = document.getElementById(`preview-wrap-${def.key}`);
+    const thumbImg = document.getElementById(`thumb-${def.key}`);
+    const statusEl = document.getElementById(`status-${def.key}`);
+    const metaEl = document.getElementById(`meta-${def.key}`);
+
+    slot.classList.add('has-photo');
+    captureRow.classList.add('hidden');
+    previewWrap.classList.remove('hidden');
+    thumbImg.src = compressed.dataUrl;
+    statusEl.textContent = `Csatolva • ${compressed.sizeKB} KB`;
+    metaEl.textContent = `${compressed.width} × ${compressed.height} px • ${compressed.sizeKB} KB (JPEG)`;
 
     updatePhotoSummaryBadge();
   }
@@ -676,27 +838,7 @@
       const maxDim = CONFIG.IMAGE_MAX_DIMENSION || 1600;
       const quality = CONFIG.IMAGE_JPEG_QUALITY || 0.8;
       const compressed = await compressImageToJpeg(file, maxDim, quality);
-
-      state.photos[def.key] = {
-        ...compressed,
-        region: def.region,
-        label: def.label
-      };
-
-      const slot = document.getElementById(`slot-${def.key}`);
-      const captureRow = document.getElementById(`capture-row-${def.key}`);
-      const previewWrap = document.getElementById(`preview-wrap-${def.key}`);
-      const thumbImg = document.getElementById(`thumb-${def.key}`);
-      const metaEl = document.getElementById(`meta-${def.key}`);
-
-      slot.classList.add('has-photo');
-      captureRow.classList.add('hidden');
-      previewWrap.classList.remove('hidden');
-      thumbImg.src = compressed.dataUrl;
-      statusEl.textContent = `Csatolva • ${compressed.sizeKB} KB`;
-      metaEl.textContent = `${compressed.width} × ${compressed.height} px • ${compressed.sizeKB} KB (JPEG)`;
-
-      updatePhotoSummaryBadge();
+      applyCapturedPhotoToSlot(def, compressed);
     } catch (err) {
       console.error('Képtömörítési hiba:', err);
       statusEl.textContent = 'Hiba';
@@ -918,6 +1060,12 @@
 
     const bradenRes = parseOptionalDecimalInput(el.bevBraden, 'Braden Q pontszám');
     if (!bradenRes.ok) { showGlobalAlert('error', bradenRes.error); return; }
+    if (bradenRes.value === '') {
+      el.bevBraden.classList.add('input-error');
+      el.bevBraden.focus();
+      showGlobalAlert('error', 'A Braden Q pontszám megadása kötelező! (A 0 is érvényes érték.)');
+      return;
+    }
 
     const payload = {
       action: 'bevonas',
