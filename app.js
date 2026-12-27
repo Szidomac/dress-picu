@@ -90,10 +90,13 @@
     activeTab: 'bevonas',
     isSubmitting: false,
     patients: [],
+    patientUnits: {}, // { [id.toLowerCase()]: 'T' | 'B' | '' }
+    unitFilter: '',   // '' (Mind), 'T' (Tűzoltó), 'B' (Bókay)
     patientsLoaded: false,
     patientsLoading: false,
     dropdownOpen: false,
     lastRandomizedId: '',
+    lastRandomizedUnit: '',
     deferredInstallPrompt: null,
     bradenSelections: {},
     activeCameraRegion: null,
@@ -122,6 +125,7 @@
 
     // Bevonás űrlap (a Beteg ID automatikusan generálódik mentéskor: 001, 002...)
     formBevonas: document.getElementById('form-bevonas'),
+    bevEgysegGroup: document.getElementById('bev-egyseg-group'),
     bevDatum: document.getElementById('bev-datum'),
     bevEletkor: document.getElementById('bev-eletkor'),
     bevBmi: document.getElementById('bev-bmi'),
@@ -139,12 +143,14 @@
 
     // Napi követés űrlap
     formKovetes: document.getElementById('form-kovetes'),
+    unitFilterBar: document.getElementById('unit-filter-bar'),
     patientCombobox: document.getElementById('patient-combobox'),
     kovId: document.getElementById('kov-id'),
     btnClearKovId: document.getElementById('btn-clear-kov-id'),
     btnToggleDropdown: document.getElementById('btn-toggle-dropdown'),
     patientListbox: document.getElementById('patient-listbox'),
     patientListStatus: document.getElementById('patient-list-status'),
+    selectedUnitBadge: document.getElementById('selected-unit-badge'),
     customIdBadge: document.getElementById('custom-id-badge'),
     btnRefreshPatients: document.getElementById('btn-refresh-patients'),
     btnViewGroup: document.getElementById('btn-view-group'),
@@ -476,14 +482,17 @@
       }
 
       state.patients = Array.isArray(data.ids) ? data.ids : [];
+      state.patientUnits = {};
+      if (Array.isArray(data.patients)) {
+        data.patients.forEach((rec) => {
+          if (rec && rec.id) {
+            state.patientUnits[String(rec.id).toLowerCase()] = String(rec.egyseg || '').trim().toUpperCase();
+          }
+        });
+      }
       state.patientsLoaded = true;
 
-      if (state.patients.length === 0) {
-        el.patientListStatus.textContent = 'Még nincs bevont beteg a Bevonás táblázatban (ID kézzel is beírható).';
-      } else {
-        el.patientListStatus.textContent = `${state.patients.length} bevont beteg betöltve (legfrissebbek elöl).`;
-      }
-
+      updatePatientListStatusText();
       renderPatientListbox(el.kovId.value);
       updateCustomIdBadge();
 
@@ -503,7 +512,67 @@
     }
   }
 
+  function formatUnitLabel(unitCode) {
+    if (unitCode === 'T') return 'Tűzoltó (T)';
+    if (unitCode === 'B') return 'Bókay (B)';
+    return '';
+  }
+
+  function getFilteredPatientsByUnit() {
+    if (!state.unitFilter) return state.patients;
+    return state.patients.filter((id) => {
+      const u = state.patientUnits[id.toLowerCase()] || '';
+      return u === state.unitFilter;
+    });
+  }
+
+  function updatePatientListStatusText() {
+    if (!state.patientsLoaded) return;
+    if (state.patients.length === 0) {
+      el.patientListStatus.textContent = 'Még nincs bevont beteg a Bevonás táblázatban (ID kézzel is beírható).';
+      return;
+    }
+    if (state.unitFilter) {
+      const unitCount = getFilteredPatientsByUnit().length;
+      el.patientListStatus.textContent = `${formatUnitLabel(state.unitFilter)}: ${unitCount} beteg (összesen ${state.patients.length}).`;
+    } else {
+      el.patientListStatus.textContent = `${state.patients.length} bevont beteg betöltve (legfrissebbek elöl).`;
+    }
+  }
+
+  function setUnitFilter(unitCode, persist) {
+    state.unitFilter = (unitCode === 'T' || unitCode === 'B') ? unitCode : '';
+    if (el.unitFilterBar) {
+      el.unitFilterBar.querySelectorAll('.unit-filter-btn').forEach((btn) => {
+        btn.classList.toggle('active', (btn.dataset.unit || '') === state.unitFilter);
+      });
+    }
+    if (persist) {
+      try {
+        window.localStorage.setItem('dress_picu_unit_filter', state.unitFilter);
+      } catch (_e) {}
+    }
+    updatePatientListStatusText();
+    renderPatientListbox(state.dropdownOpen ? '' : el.kovId.value);
+  }
+
   function setupPatientCombobox() {
+    // Mentett egység-szűrő visszaállítása (pl. osztályos telefonon kényelmes)
+    try {
+      const savedUnit = window.localStorage.getItem('dress_picu_unit_filter');
+      if (savedUnit === 'T' || savedUnit === 'B') {
+        setUnitFilter(savedUnit, false);
+      }
+    } catch (_e) {}
+
+    if (el.unitFilterBar) {
+      el.unitFilterBar.addEventListener('click', (event) => {
+        const btn = event.target.closest('.unit-filter-btn');
+        if (!btn) return;
+        setUnitFilter(btn.dataset.unit || '', true);
+      });
+    }
+
     el.btnRefreshPatients.addEventListener('click', () => loadPatientIds(true));
     el.btnViewGroup.addEventListener('click', handleViewGroupClick);
 
@@ -573,26 +642,43 @@
     const val = el.kovId.value.trim();
     if (!val || !state.patientsLoaded) {
       el.customIdBadge.classList.add('hidden');
+      if (el.selectedUnitBadge) el.selectedUnitBadge.classList.add('hidden');
       return;
     }
-    const exists = state.patients.some((id) => id.toLowerCase() === val.toLowerCase());
+    const lower = val.toLowerCase();
+    const exists = state.patients.some((id) => id.toLowerCase() === lower);
     el.customIdBadge.classList.toggle('hidden', exists);
+
+    if (el.selectedUnitBadge) {
+      const unitCode = exists ? (state.patientUnits[lower] || '') : '';
+      if (unitCode === 'T' || unitCode === 'B') {
+        el.selectedUnitBadge.textContent = formatUnitLabel(unitCode);
+        el.selectedUnitBadge.className = `pill-badge ${unitCode === 'T' ? 'pill-unit-t' : 'pill-unit-b'}`;
+      } else {
+        el.selectedUnitBadge.classList.add('hidden');
+      }
+    }
   }
 
   function renderPatientListbox(query) {
     const q = String(query || '').trim().toLowerCase();
+    const baseList = getFilteredPatientsByUnit();
     const filtered = q
-      ? state.patients.filter((id) => id.toLowerCase().includes(q))
-      : state.patients;
+      ? baseList.filter((id) => id.toLowerCase().includes(q))
+      : baseList;
 
     el.patientListbox.innerHTML = '';
 
     if (filtered.length === 0) {
       const emptyLi = document.createElement('li');
       emptyLi.className = 'combobox-empty';
-      emptyLi.textContent = q
-        ? `Nincs találat a listában („${query.trim()}”) – a beírt ID így is menthető.`
-        : 'Nincs megjeleníthető betegkód. Írja be kézzel, vagy frissítse a listát.';
+      if (q) {
+        emptyLi.textContent = `Nincs találat a listában („${query.trim()}”).`;
+      } else if (state.unitFilter) {
+        emptyLi.textContent = `Nincs bevont beteg a(z) ${formatUnitLabel(state.unitFilter)} szűrőben – váltson „Mind”-re vagy frissítse a listát.`;
+      } else {
+        emptyLi.textContent = 'Nincs megjeleníthető betegkód. Frissítse a listát.';
+      }
       el.patientListbox.appendChild(emptyLi);
       return;
     }
@@ -608,7 +694,19 @@
         li.classList.add('selected');
         li.setAttribute('aria-selected', 'true');
       }
-      li.textContent = id;
+
+      const idSpan = document.createElement('span');
+      idSpan.textContent = id;
+      li.appendChild(idSpan);
+
+      const unitCode = state.patientUnits[id.toLowerCase()] || '';
+      if (unitCode === 'T' || unitCode === 'B') {
+        const chip = document.createElement('span');
+        chip.className = `unit-chip ${unitCode === 'T' ? 'unit-chip-t' : 'unit-chip-b'}`;
+        chip.textContent = unitCode;
+        li.appendChild(chip);
+      }
+
       li.addEventListener('mousedown', (e) => e.preventDefault());
       li.addEventListener('click', () => {
         el.kovId.value = id;
@@ -1042,6 +1140,9 @@
     el.bevHemoglobin.addEventListener('input', () => el.bevHemoglobin.classList.remove('input-error'));
     el.bevAlbumin.addEventListener('input', () => el.bevAlbumin.classList.remove('input-error'));
     el.bevBraden.addEventListener('input', () => el.bevBraden.classList.remove('input-error'));
+    el.formBevonas.querySelectorAll('input[name="egyseg"]').forEach((r) => {
+      r.addEventListener('change', () => el.bevEgysegGroup.classList.remove('field-group-error'));
+    });
 
     el.btnResetBevonas.addEventListener('click', () => {
       if (window.confirm('Biztosan törli a Bevonás űrlap összes kitöltött mezőjét?')) {
@@ -1101,6 +1202,14 @@
       return;
     }
 
+    const egyseg = getCheckedRadioValue(el.formBevonas, 'egyseg', '');
+    if (egyseg !== 'T' && egyseg !== 'B') {
+      el.bevEgysegGroup.classList.add('field-group-error');
+      el.bevEgysegGroup.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showGlobalAlert('error', 'Kérjük, válassza ki az egységet (Tűzoltó vagy Bókay)!');
+      return;
+    }
+
     // Numerikus mezők validációja (a 0 kifejezetten érvényes érték!)
     const bmiRes = parseOptionalDecimalInput(el.bevBmi, 'BMI');
     if (!bmiRes.ok) { showGlobalAlert('error', bmiRes.error); return; }
@@ -1123,6 +1232,7 @@
     const payload = {
       action: 'bevonas',
       // ID üresen megy -> a backend generálja a következő egyedi sorszámot (001, 002...)
+      egyseg: egyseg,
       datum: el.bevDatum.value || getLocalTodayISO(),
       nem: getCheckedRadioValue(el.formBevonas, 'nem', ''),
       eletkor: el.bevEletkor.value.trim(),
@@ -1149,13 +1259,16 @@
         throw new Error((result && result.error) || 'Ismeretlen hiba a mentés során.');
       }
 
-      // Új beteg-ID azonnali hozzáadása a helyi listához a Napi követéshez
+      // Új beteg-ID (és egysége) azonnali hozzáadása a helyi listához a Napi követéshez
       if (!state.patients.some((p) => p.toLowerCase() === result.id.toLowerCase())) {
         state.patients.unshift(result.id);
-        state.patientsLoaded = true;
-        el.patientListStatus.textContent = `${state.patients.length} bevont beteg betöltve (legfrissebbek elöl).`;
-        renderPatientListbox(el.kovId.value);
       }
+      if (result.egyseg) {
+        state.patientUnits[String(result.id).toLowerCase()] = String(result.egyseg).toUpperCase();
+      }
+      state.patientsLoaded = true;
+      updatePatientListStatusText();
+      renderPatientListbox(el.kovId.value);
 
       resetBevonasForm();
       showRandomizationModal(result);
@@ -1338,6 +1451,7 @@
     el.formBevonas.reset();
     el.bevDatum.value = getLocalTodayISO();
     el.formBevonas.querySelectorAll('.input-error').forEach((n) => n.classList.remove('input-error'));
+    el.bevEgysegGroup.classList.remove('field-group-error');
     document.querySelectorAll('.chip-btn.active').forEach((c) => c.classList.remove('active'));
     resetBradenCalculatorState();
   }
@@ -1369,6 +1483,9 @@
       document.body.style.overflow = '';
       switchTab('kovetes');
       if (state.lastRandomizedId) {
+        if (state.unitFilter && state.lastRandomizedUnit && state.unitFilter !== state.lastRandomizedUnit) {
+          setUnitFilter(state.lastRandomizedUnit, false);
+        }
         el.kovId.value = state.lastRandomizedId;
         updateClearButton();
         updateCustomIdBadge();
@@ -1397,6 +1514,7 @@
 
   function showRandomizationModal(res) {
     state.lastRandomizedId = res.id || '';
+    state.lastRandomizedUnit = String(res.egyseg || '').toUpperCase();
     const isIntervencios = String(res.csoport || '').toLowerCase().startsWith('intervenc');
 
     el.randPatientId.textContent = res.id || '—';

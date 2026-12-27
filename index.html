@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
 
   <title>DRESS-PICU – Klinikai Adatrögzítő</title>
-  <link rel="stylesheet" href="./styles.css?v=16" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 </head>
 <body>
   <!-- Felső klinikai fejléc -->
@@ -106,6 +106,22 @@
             <span class="step-badge">1</span>
             <div>
               <h2 class="card-title">Beteg alapadatai</h2>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" id="lbl-egyseg">
+              Egység <span class="required-mark" aria-hidden="true">*</span>
+            </span>
+            <div id="bev-egyseg-group" class="segmented-control segmented-unit" role="radiogroup" aria-labelledby="lbl-egyseg">
+              <label class="seg-option">
+                <input type="radio" name="egyseg" value="T" />
+                <span class="seg-label">Tűzoltó</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="egyseg" value="B" />
+                <span class="seg-label">Bókay</span>
+              </label>
             </div>
           </div>
 
@@ -383,6 +399,13 @@
               </button>
             </div>
 
+            <!-- Egység szerinti gyors szűrő a két külön PICU osztályhoz (a mentett ID és a vakítás változatlan!) -->
+            <div id="unit-filter-bar" class="unit-filter-bar" role="group" aria-label="Beteglista szűrése egység szerint">
+              <button type="button" class="unit-filter-btn active" data-unit="">Mind</button>
+              <button type="button" class="unit-filter-btn" data-unit="T">Tűzoltó (T)</button>
+              <button type="button" class="unit-filter-btn" data-unit="B">Bókay (B)</button>
+            </div>
+
             <!-- Kereshető, legördülő és szabadon beírható Beteg ID választó -->
             <div class="combobox" id="patient-combobox">
               <div class="combobox-input-wrap">
@@ -412,7 +435,10 @@
 
             <div class="patient-list-meta">
               <span id="patient-list-status" class="field-hint">Beteglista betöltése...</span>
-              <span id="custom-id-badge" class="pill-badge pill-amber hidden">Kézzel beírt ID</span>
+              <div class="patient-meta-badges">
+                <span id="selected-unit-badge" class="pill-badge hidden"></span>
+                <span id="custom-id-badge" class="pill-badge pill-amber hidden">Kézzel beírt ID</span>
+              </div>
             </div>
 
             <div class="group-lookup-wrap">
@@ -746,7 +772,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=16"></script>
-  <script src="./app.js?v=16"></script>
+  <script src="./config.js?v=17"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>
