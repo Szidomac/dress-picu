@@ -1206,7 +1206,7 @@
     if (egyseg !== 'T' && egyseg !== 'B') {
       el.bevEgysegGroup.classList.add('field-group-error');
       el.bevEgysegGroup.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showGlobalAlert('error', 'Kérjük, válassza ki az egységet (Tűzoltó vagy Bókay)!');
+      showGlobalAlert('error', 'Kérjük, válassza ki a részleget (Tűzoltó vagy Bókay)!');
       return;
     }
 

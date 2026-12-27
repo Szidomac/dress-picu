@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
 
   <title>DRESS-PICU – Klinikai Adatrögzítő</title>
-  <link rel="stylesheet" href="./styles.css?v=17" />
+  <link rel="stylesheet" href="./styles.css?v=19" />
 </head>
 <body>
   <!-- Felső klinikai fejléc -->
@@ -111,7 +111,7 @@
 
           <div class="field-group">
             <span class="field-label" id="lbl-egyseg">
-              Egység <span class="required-mark" aria-hidden="true">*</span>
+              Részleg <span class="required-mark" aria-hidden="true">*</span>
             </span>
             <div id="bev-egyseg-group" class="segmented-control segmented-unit" role="radiogroup" aria-labelledby="lbl-egyseg">
               <label class="seg-option">
@@ -399,8 +399,8 @@
               </button>
             </div>
 
-            <!-- Egység szerinti gyors szűrő a két külön PICU osztályhoz (a mentett ID és a vakítás változatlan!) -->
-            <div id="unit-filter-bar" class="unit-filter-bar" role="group" aria-label="Beteglista szűrése egység szerint">
+            <!-- Részleg szerinti gyors szűrő a két külön PICU részleghez (a mentett ID és a vakítás változatlan!) -->
+            <div id="unit-filter-bar" class="unit-filter-bar" role="group" aria-label="Beteglista szűrése részleg szerint">
               <button type="button" class="unit-filter-btn active" data-unit="">Mind</button>
               <button type="button" class="unit-filter-btn" data-unit="T">Tűzoltó (T)</button>
               <button type="button" class="unit-filter-btn" data-unit="B">Bókay (B)</button>
@@ -772,7 +772,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=17"></script>
-  <script src="./app.js?v=17"></script>
+  <script src="./config.js?v=19"></script>
+  <script src="./app.js?v=19"></script>
 </body>
 </html>
