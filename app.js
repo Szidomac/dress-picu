@@ -118,9 +118,8 @@
     panelBevonas: document.getElementById('panel-bevonas'),
     panelKovetes: document.getElementById('panel-kovetes'),
 
-    // Bevonás űrlap
+    // Bevonás űrlap (a Beteg ID automatikusan generálódik mentéskor: 001, 002...)
     formBevonas: document.getElementById('form-bevonas'),
-    bevId: document.getElementById('bev-id'),
     bevDatum: document.getElementById('bev-datum'),
     bevEletkor: document.getElementById('bev-eletkor'),
     bevBmi: document.getElementById('bev-bmi'),
@@ -844,7 +843,6 @@
     el.formBevonas.addEventListener('submit', handleBevonasSubmit);
     el.formKovetes.addEventListener('submit', handleKovetesSubmit);
 
-    el.bevId.addEventListener('input', () => el.bevId.classList.remove('input-error'));
     el.bevBmi.addEventListener('input', () => el.bevBmi.classList.remove('input-error'));
     el.bevHemoglobin.addEventListener('input', () => el.bevHemoglobin.classList.remove('input-error'));
     el.bevAlbumin.addEventListener('input', () => el.bevAlbumin.classList.remove('input-error'));
@@ -908,21 +906,6 @@
       return;
     }
 
-    const id = el.bevId.value.trim();
-    if (!id) {
-      el.bevId.classList.add('input-error');
-      el.bevId.focus();
-      showGlobalAlert('error', 'A Beteg ID megadása kötelező!');
-      return;
-    }
-
-    if (/[\\/:*?"<>|]/.test(id)) {
-      el.bevId.classList.add('input-error');
-      el.bevId.focus();
-      showGlobalAlert('error', 'A Beteg ID nem tartalmazhat speciális fájlnév-karaktereket (\\ / : * ? " < > |).');
-      return;
-    }
-
     // Numerikus mezők validációja (a 0 kifejezetten érvényes érték!)
     const bmiRes = parseOptionalDecimalInput(el.bevBmi, 'BMI');
     if (!bmiRes.ok) { showGlobalAlert('error', bmiRes.error); return; }
@@ -938,7 +921,7 @@
 
     const payload = {
       action: 'bevonas',
-      id,
+      // ID üresen megy -> a backend generálja a következő egyedi sorszámot (001, 002...)
       datum: el.bevDatum.value || getLocalTodayISO(),
       nem: getCheckedRadioValue(el.formBevonas, 'nem', ''),
       eletkor: el.bevEletkor.value.trim(),
@@ -957,7 +940,7 @@
 
     state.isSubmitting = true;
     el.btnSubmitBevonas.disabled = true;
-    setLoading(true, 'Bevonás mentése és randomizáció folyamatban...', 'Adatlap létrehozása és csoport kisorsolása...');
+    setLoading(true, 'Bevonás mentése, ID-generálás és randomizáció...', 'Adatlap létrehozása és csoport kisorsolása...');
 
     try {
       const result = await postToAppsScript(payload, CONFIG.POST_BEVONAS_TIMEOUT_MS || 45000);
@@ -1004,8 +987,22 @@
     if (!id) {
       el.kovId.classList.add('input-error');
       el.kovId.focus();
-      showGlobalAlert('error', 'A Beteg ID kiválasztása vagy megadása kötelező!');
+      showGlobalAlert('error', 'Kérjük, válasszon ki egy Beteg ID-t a listából!');
       return;
+    }
+
+    // Ha betöltődött a bevont betegek listája, csak a listában szereplő ID-t engedjük beküldeni (elgépelés ellen)
+    let resolvedId = id;
+    if (state.patientsLoaded) {
+      const matched = state.patients.find((p) => p.toLowerCase() === id.toLowerCase());
+      if (!matched) {
+        el.kovId.classList.add('input-error');
+        el.kovId.focus();
+        openDropdown(true);
+        showGlobalAlert('error', `A(z) „${id}” azonosító nem szerepel a bevont betegek listájában. Kérjük, válasszon a listából (vagy frissítse a listát)!`);
+        return;
+      }
+      resolvedId = matched;
     }
 
     if (/[\\/:*?"<>|]/.test(id)) {
@@ -1027,7 +1024,7 @@
     const nyomasraStr = getCheckedRadioValue(el.formKovetes, 'nyomasraElhalvanyodo', 'false');
     const payload = {
       action: 'napi_kovetes',
-      id,
+      id: resolvedId,
       datum: el.kovDatum.value || getLocalTodayISO(),
       photos: photosPayload,
       nyomasraElhalvanyodo: nyomasraStr === 'true',
@@ -1311,8 +1308,10 @@
       }
     });
 
-    el.btnBradenReset.addEventListener('click', () => {
-      resetBradenCalculatorState();
+    el.btnBradenReset.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      resetBradenCalculatorState(true);
     });
 
     el.btnBradenApply.addEventListener('click', () => {
@@ -1423,7 +1422,7 @@
     }
   }
 
-  function resetBradenCalculatorState() {
+  function resetBradenCalculatorState(clearInput) {
     state.bradenSelections = {};
     BRADEN_Q_SUBSCALES.forEach((sub) => {
       const card = document.getElementById(`braden-sub-${sub.key}`);
@@ -1436,6 +1435,13 @@
         pickedBadge.textContent = 'Nincs kiválasztva';
       }
     });
+    if (clearInput && el.bevBraden) {
+      el.bevBraden.value = '';
+      el.bevBraden.classList.remove('input-error');
+    }
+    if (el.bradenSubscalesContainer) {
+      el.bradenSubscalesContainer.scrollTop = 0;
+    }
     updateBradenCalculatorSummary();
   }
 

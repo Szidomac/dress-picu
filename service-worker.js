@@ -4,13 +4,13 @@
  * A Google Apps Script hálózati kéréseket SOHA nem gyorsítótárazza.
  */
 
-const CACHE_NAME = 'dress-picu-shell-v10';
+const CACHE_NAME = 'dress-picu-shell-v13';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './config.js',
-  './app.js',
+  './styles.css?v=13',
+  './config.js?v=13',
+  './app.js?v=13',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -54,7 +54,7 @@ self.addEventListener('fetch', (event) => {
   // Network-first stratégia cache fallbackkel: online mindig frissül (pl. config.js),
   // gyenge hálózaton / offline pedig azonnal betölt a gyorsítótárból.
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: 'no-cache' })
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
           const clone = networkResponse.clone();

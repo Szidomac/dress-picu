@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
 
   <title>DRESS-PICU – Klinikai Adatrögzítő</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
 </head>
 <body>
   <!-- Felső klinikai fejléc -->
@@ -100,30 +100,13 @@
     <!-- =================================================================== -->
     <section id="panel-bevonas" class="tab-panel active" role="tabpanel" aria-labelledby="tab-bevonas">
       <form id="form-bevonas" novalidate>
-        <!-- 1. Szekció: Beteg azonosítás és alapadatok -->
+        <!-- 1. Szekció: Beteg alapadatai (az ID mentéskor automatikusan generálódik: 001, 002...) -->
         <div class="card">
           <div class="card-header">
             <span class="step-badge">1</span>
             <div>
-              <h2 class="card-title">Beteg azonosítás és alapadatok</h2>
-              <p class="card-desc">A csillaggal (*) jelölt mező megadása kötelező.</p>
+              <h2 class="card-title">Beteg alapadatai</h2>
             </div>
-          </div>
-
-          <div class="field-group">
-            <label for="bev-id" class="field-label">
-              Beteg ID <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <input
-              type="text"
-              id="bev-id"
-              name="id"
-              class="text-input input-strong"
-              autocomplete="off"
-              autocorrect="off"
-              spellcheck="false"
-              required
-            />
           </div>
 
           <div class="field-group">
@@ -544,8 +527,12 @@
         <span>Bevonás sikeresen rögzítve</span>
       </div>
 
-      <h2 id="rand-modal-title" class="modal-heading">Kisorsolt kutatási csoport</h2>
-      <p class="modal-patient-line">Beteg ID: <strong id="rand-patient-id">—</strong></p>
+      <h2 id="rand-modal-title" class="modal-heading">Kisorsolt azonosító és csoport</h2>
+
+      <div class="generated-id-banner">
+        <span class="generated-id-eyebrow">GENERÁLT BETEG ID (ÍRJA A KÓDLISTÁRA!)</span>
+        <div id="rand-patient-id" class="generated-id-value">—</div>
+      </div>
 
       <div id="rand-group-banner" class="group-result-banner">
         <span class="group-result-eyebrow">KIJELÖLT CSOPORT</span>
@@ -681,7 +668,7 @@
     </div>
   </div>
 
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
+  <script src="./config.js?v=13"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>
