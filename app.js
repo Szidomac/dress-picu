@@ -152,6 +152,9 @@
     kovDatum: document.getElementById('kov-datum'),
     photoSlotsContainer: document.getElementById('photo-slots-container'),
     photoSummaryBadge: document.getElementById('photo-summary-badge'),
+    borpirDetailsPanel: document.getElementById('borpir-details-panel'),
+    borpirRegionsGroup: document.getElementById('borpir-regions-group'),
+    borpirBlanchGroup: document.getElementById('borpir-blanch-group'),
     kovTapasztalatok: document.getElementById('kov-tapasztalatok'),
     btnSubmitKovetes: document.getElementById('btn-submit-kovetes'),
     btnResetKovetes: document.getElementById('btn-reset-kovetes'),
@@ -221,6 +224,7 @@
     setupQuickChips();
     setupBradenCalculator();
     setupPatientCombobox();
+    setupErythemaFields();
     renderPhotoSlots();
     setupInAppCamera();
     setupForms();
@@ -392,6 +396,55 @@
     });
 
     el.bevOdema.addEventListener('input', syncChips);
+  }
+
+  /* ========================================================================
+   * Bőrpír kétlépcsős kérdéssor (Bőrpír -> Terület(ek) + Nyomáspróba)
+   * ====================================================================== */
+
+  function setupErythemaFields() {
+    const borpirRadios = el.formKovetes.querySelectorAll('input[name="borpirVan"]');
+    borpirRadios.forEach((radio) => {
+      radio.addEventListener('change', syncErythemaPanelVisibility);
+    });
+
+    const regionChecks = el.formKovetes.querySelectorAll('input[name="borpirTeruletek"]');
+    regionChecks.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        el.borpirRegionsGroup.classList.remove('field-group-error');
+      });
+    });
+
+    const blanchRadios = el.formKovetes.querySelectorAll('input[name="nyomasraElhalvanyodik"]');
+    blanchRadios.forEach((r) => {
+      r.addEventListener('change', () => {
+        el.borpirBlanchGroup.classList.remove('field-group-error');
+      });
+    });
+
+    syncErythemaPanelVisibility();
+  }
+
+  function syncErythemaPanelVisibility() {
+    const hasErythema = getCheckedRadioValue(el.formKovetes, 'borpirVan', 'false') === 'true';
+    el.borpirDetailsPanel.classList.toggle('hidden', !hasErythema);
+    el.borpirDetailsPanel.hidden = !hasErythema;
+
+    if (!hasErythema) {
+      el.formKovetes.querySelectorAll('input[name="borpirTeruletek"]').forEach((cb) => {
+        cb.checked = false;
+      });
+      el.formKovetes.querySelectorAll('input[name="nyomasraElhalvanyodik"]').forEach((r) => {
+        r.checked = false;
+      });
+      el.borpirRegionsGroup.classList.remove('field-group-error');
+      el.borpirBlanchGroup.classList.remove('field-group-error');
+    }
+  }
+
+  function getSelectedErythemaRegions() {
+    const checked = el.formKovetes.querySelectorAll('input[name="borpirTeruletek"]:checked');
+    return Array.from(checked).map((cb) => cb.value);
   }
 
   /* ========================================================================
@@ -1169,13 +1222,37 @@
       }
     });
 
-    const nyomasraStr = getCheckedRadioValue(el.formKovetes, 'nyomasraElhalvanyodo', 'false');
+    const borpirVan = getCheckedRadioValue(el.formKovetes, 'borpirVan', 'false') === 'true';
+    let borpirTeruletek = [];
+    let nyomasraElhalvanyodik = null;
+
+    if (borpirVan) {
+      borpirTeruletek = getSelectedErythemaRegions();
+      if (borpirTeruletek.length === 0) {
+        el.borpirRegionsGroup.classList.add('field-group-error');
+        el.borpirRegionsGroup.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showGlobalAlert('error', 'Bőrpír esetén kérjük, jelölje ki legalább egy érintett testterületet!');
+        return;
+      }
+
+      const blanchVal = getCheckedRadioValue(el.formKovetes, 'nyomasraElhalvanyodik', '');
+      if (blanchVal !== 'true' && blanchVal !== 'false') {
+        el.borpirBlanchGroup.classList.add('field-group-error');
+        el.borpirBlanchGroup.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showGlobalAlert('error', 'Bőrpír esetén kérjük, válaszoljon az „Enyhe nyomásra elhalványodik?” kérdésre!');
+        return;
+      }
+      nyomasraElhalvanyodik = blanchVal === 'true';
+    }
+
     const payload = {
       action: 'napi_kovetes',
       id: resolvedId,
       datum: el.kovDatum.value || getLocalTodayISO(),
       photos: photosPayload,
-      nyomasraElhalvanyodo: nyomasraStr === 'true',
+      borpirVan: borpirVan,
+      borpirTeruletek: borpirTeruletek,
+      nyomasraElhalvanyodik: nyomasraElhalvanyodik,
       egyebTapasztalatok: el.kovTapasztalatok.value.trim()
     };
 
@@ -1273,6 +1350,7 @@
     updateClearButton();
     updateCustomIdBadge();
     closeDropdown();
+    syncErythemaPanelVisibility();
     clearAllPhotos();
   }
 

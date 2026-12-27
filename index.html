@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
 
   <title>DRESS-PICU – Klinikai Adatrögzítő</title>
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=16" />
 </head>
 <body>
   <!-- Felső klinikai fejléc -->
@@ -459,16 +459,66 @@
           </div>
 
           <div class="field-group">
-            <span class="field-label" id="lbl-nyomasra">Nyomásra elhalványodó bőrpír</span>
-            <div class="segmented-control segmented-yesno" role="radiogroup" aria-labelledby="lbl-nyomasra">
+            <span class="field-label" id="lbl-borpir">Bőrpír a területen?</span>
+            <div class="segmented-control segmented-yesno" role="radiogroup" aria-labelledby="lbl-borpir">
               <label class="seg-option">
-                <input type="radio" name="nyomasraElhalvanyodo" value="false" checked />
+                <input type="radio" name="borpirVan" value="false" checked />
                 <span class="seg-label">Nem</span>
               </label>
               <label class="seg-option">
-                <input type="radio" name="nyomasraElhalvanyodo" value="true" />
+                <input type="radio" name="borpirVan" value="true" />
                 <span class="seg-label">Igen</span>
               </label>
+            </div>
+          </div>
+
+          <div id="borpir-details-panel" class="erythema-followup-box hidden" hidden>
+            <div class="field-group">
+              <span class="field-label" id="lbl-borpir-terulet">
+                Érintett testterület(ek) <span class="required-mark" aria-hidden="true">*</span>
+              </span>
+              <div id="borpir-regions-group" class="region-check-grid" role="group" aria-labelledby="lbl-borpir-terulet">
+                <label class="region-check-option">
+                  <input type="checkbox" name="borpirTeruletek" value="Tarkótájék" />
+                  <span class="region-check-label">Tarkótájék</span>
+                </label>
+                <label class="region-check-option">
+                  <input type="checkbox" name="borpirTeruletek" value="Keresztcsont" />
+                  <span class="region-check-label">Keresztcsont</span>
+                </label>
+                <label class="region-check-option">
+                  <input type="checkbox" name="borpirTeruletek" value="Jobb sarok" />
+                  <span class="region-check-label">Jobb sarok</span>
+                </label>
+                <label class="region-check-option">
+                  <input type="checkbox" name="borpirTeruletek" value="Bal sarok" />
+                  <span class="region-check-label">Bal sarok</span>
+                </label>
+                <label class="region-check-option">
+                  <input type="checkbox" name="borpirTeruletek" value="Jobb könyök" />
+                  <span class="region-check-label">Jobb könyök</span>
+                </label>
+                <label class="region-check-option">
+                  <input type="checkbox" name="borpirTeruletek" value="Bal könyök" />
+                  <span class="region-check-label">Bal könyök</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-group field-group-last">
+              <span class="field-label" id="lbl-elhalvanyodik">
+                Enyhe nyomásra elhalványodik? <span class="required-mark" aria-hidden="true">*</span>
+              </span>
+              <div id="borpir-blanch-group" class="segmented-control segmented-yesno" role="radiogroup" aria-labelledby="lbl-elhalvanyodik">
+                <label class="seg-option">
+                  <input type="radio" name="nyomasraElhalvanyodik" value="false" />
+                  <span class="seg-label">Nem</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="nyomasraElhalvanyodik" value="true" />
+                  <span class="seg-label">Igen</span>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -696,7 +746,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=15"></script>
-  <script src="./app.js?v=15"></script>
+  <script src="./config.js?v=16"></script>
+  <script src="./app.js?v=16"></script>
 </body>
 </html>
