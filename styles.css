@@ -1756,13 +1756,75 @@ body {
   font-weight: 700;
 }
 
+.camera-torch-notice {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  margin: 0 auto;
+  max-width: 420px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(253, 224, 71, 0.55);
+  color: #FEF08A;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.35;
+}
+
 .camera-controls {
   flex-shrink: 0;
-  padding: 18px 16px 22px;
+  padding: 16px 16px 22px;
   background: rgba(15, 23, 42, 0.92);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.camera-controls-side {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+}
+
+.camera-torch-btn {
+  appearance: none;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.camera-torch-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.camera-torch-btn.torch-on {
+  background: #FACC15;
+  border-color: #FEF08A;
+  color: #0F172A;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+}
+
+.camera-torch-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 .camera-shutter-btn {

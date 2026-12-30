@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
 
   <title>DRESS-PICU – Klinikai Adatrögzítő</title>
-  <link rel="stylesheet" href="./styles.css?v=20" />
+  <link rel="stylesheet" href="./styles.css?v=21" />
 </head>
 <body>
   <!-- Felső klinikai fejléc -->
@@ -811,12 +811,22 @@
     <div class="camera-viewport">
       <video id="camera-video" class="camera-video" autoplay playsinline muted></video>
       <div id="camera-status-msg" class="camera-status-msg">Kamera indítása...</div>
+      <div id="camera-torch-notice" class="camera-torch-notice hidden" role="status" aria-live="polite"></div>
     </div>
 
     <div class="camera-controls">
+      <div class="camera-controls-side">
+        <button type="button" id="btn-camera-torch" class="camera-torch-btn" aria-label="Vaku be- vagy kikapcsolása" aria-pressed="false" disabled>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span id="camera-torch-label">Vaku: KI</span>
+        </button>
+      </div>
       <button type="button" id="btn-camera-capture" class="camera-shutter-btn" aria-label="Fotó készítése" disabled>
         <span class="camera-shutter-inner"></span>
       </button>
+      <div class="camera-controls-side" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -836,7 +846,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=20"></script>
-  <script src="./app.js?v=20"></script>
+  <script src="./config.js?v=21"></script>
+  <script src="./app.js?v=21"></script>
 </body>
 </html>

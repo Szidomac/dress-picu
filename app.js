@@ -189,6 +189,9 @@
     comfortSelections: {},
     activeCameraRegion: null,
     cameraStream: null,
+    cameraTorchOn: false,
+    cameraTorchSupported: false,
+    cameraTorchNoticeTimer: null,
     // Feltöltésre előkészített, tömörített fotók kulcs szerint:
     // { [key]: { dataUrl, base64, width, height, sizeKB, region, label } }
     photos: {}
@@ -307,7 +310,10 @@
     cameraRegionTitle: document.getElementById('camera-region-title'),
     cameraVideo: document.getElementById('camera-video'),
     cameraStatusMsg: document.getElementById('camera-status-msg'),
+    cameraTorchNotice: document.getElementById('camera-torch-notice'),
     btnCameraClose: document.getElementById('btn-camera-close'),
+    btnCameraTorch: document.getElementById('btn-camera-torch'),
+    cameraTorchLabel: document.getElementById('camera-torch-label'),
     btnCameraCapture: document.getElementById('btn-camera-capture'),
 
     modalLightbox: document.getElementById('modal-lightbox'),
@@ -921,8 +927,9 @@
   function setupInAppCamera() {
     el.btnCameraClose.addEventListener('click', closeInAppCamera);
     el.btnCameraCapture.addEventListener('click', captureInAppPhoto);
+    el.btnCameraTorch.addEventListener('click', toggleCameraTorch);
 
-    // Háttérbe tételkor vagy oldal elhagyásakor azonnal leállítjuk a kamerát
+    // Háttérbe tételkor vagy oldal elhagyásakor azonnal leállítjuk a kamerát (és a vakut is)
     window.addEventListener('pagehide', closeInAppCamera);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && state.cameraStream) {
@@ -931,8 +938,126 @@
     });
   }
 
+  function updateTorchButtonUI(unsupported) {
+    if (!el.btnCameraTorch || !el.cameraTorchLabel) return;
+    if (unsupported) {
+      el.btnCameraTorch.classList.remove('torch-on');
+      el.btnCameraTorch.setAttribute('aria-pressed', 'false');
+      el.btnCameraTorch.disabled = true;
+      el.cameraTorchLabel.textContent = 'Nincs vaku';
+      return;
+    }
+    el.btnCameraTorch.classList.toggle('torch-on', state.cameraTorchOn);
+    el.btnCameraTorch.setAttribute('aria-pressed', String(state.cameraTorchOn));
+    el.cameraTorchLabel.textContent = state.cameraTorchOn ? 'Vaku: BE' : 'Vaku: KI';
+  }
+
+  function showCameraTorchNotice(message) {
+    if (!el.cameraTorchNotice) return;
+    if (state.cameraTorchNoticeTimer) {
+      clearTimeout(state.cameraTorchNoticeTimer);
+      state.cameraTorchNoticeTimer = null;
+    }
+    el.cameraTorchNotice.textContent = message;
+    el.cameraTorchNotice.classList.remove('hidden');
+    state.cameraTorchNoticeTimer = setTimeout(() => {
+      el.cameraTorchNotice.classList.add('hidden');
+      state.cameraTorchNoticeTimer = null;
+    }, 4500);
+  }
+
+  function hideCameraTorchNotice() {
+    if (state.cameraTorchNoticeTimer) {
+      clearTimeout(state.cameraTorchNoticeTimer);
+      state.cameraTorchNoticeTimer = null;
+    }
+    if (el.cameraTorchNotice) {
+      el.cameraTorchNotice.classList.add('hidden');
+      el.cameraTorchNotice.textContent = '';
+    }
+  }
+
+  function initCameraTorchCapability(stream) {
+    const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+    if (!track || typeof track.applyConstraints !== 'function') {
+      state.cameraTorchSupported = false;
+      updateTorchButtonUI(true);
+      return;
+    }
+
+    const inspect = () => {
+      if (state.cameraStream !== stream) return;
+      let caps = null;
+      try {
+        caps = typeof track.getCapabilities === 'function' ? track.getCapabilities() : null;
+      } catch (_e) {
+        caps = null;
+      }
+
+      if (caps && caps.torch === true) {
+        state.cameraTorchSupported = true;
+        el.btnCameraTorch.disabled = false;
+        updateTorchButtonUI(false);
+        return true;
+      }
+      if (!caps || typeof caps.torch === 'undefined') {
+        // Egyes mobil böngészők nem publikálják a getCapabilities().torch mezőt, de gombnyomásra működhet
+        state.cameraTorchSupported = true;
+        el.btnCameraTorch.disabled = false;
+        updateTorchButtonUI(false);
+        return true;
+      }
+      return false;
+    };
+
+    if (!inspect()) {
+      // Néhány Android/iOS készüléken 150–300 ms után jelenik meg a torch képesség a stream indulása után
+      setTimeout(() => {
+        if (state.cameraStream !== stream) return;
+        if (!inspect()) {
+          state.cameraTorchSupported = false;
+          updateTorchButtonUI(true);
+        }
+      }, 300);
+    }
+  }
+
+  async function toggleCameraTorch() {
+    const stream = state.cameraStream;
+    const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+    if (!track || typeof track.applyConstraints !== 'function') {
+      state.cameraTorchSupported = false;
+      updateTorchButtonUI(true);
+      showCameraTorchNotice('Ez az eszköz vagy böngésző nem támogatja a beépített vakut.');
+      return;
+    }
+
+    const nextState = !state.cameraTorchOn;
+    el.btnCameraTorch.disabled = true;
+
+    try {
+      try {
+        await track.applyConstraints({ advanced: [{ torch: nextState }] });
+      } catch (_advErr) {
+        await track.applyConstraints({ torch: nextState });
+      }
+      if (state.cameraStream !== stream) return;
+      state.cameraTorchOn = nextState;
+      el.btnCameraTorch.disabled = false;
+      updateTorchButtonUI(false);
+      hideCameraTorchNotice();
+    } catch (err) {
+      console.warn('Vaku vezérlés nem támogatott ezen a készüléken:', err);
+      state.cameraTorchOn = false;
+      state.cameraTorchSupported = false;
+      updateTorchButtonUI(true);
+      showCameraTorchNotice('Ez az eszköz vagy böngésző nem engedélyezi a vaku vezérlését (régebbi iOS vagy vaku nélküli tablet esetén).');
+    }
+  }
+
   async function openInAppCamera(def) {
     hideGlobalAlert();
+    hideCameraTorchNotice();
 
     // Ha a böngésző nem támogatja a beépített élő kamerát, a közvetlen capture="environment" bemenetre esünk vissza
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
@@ -946,6 +1071,8 @@
     el.cameraStatusMsg.textContent = 'Hátsó kamera indítása...';
     el.cameraStatusMsg.classList.remove('hidden');
     el.btnCameraCapture.disabled = true;
+    el.btnCameraTorch.disabled = true;
+    updateTorchButtonUI(false);
     el.modalCamera.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 
@@ -979,6 +1106,7 @@
 
       el.cameraStatusMsg.classList.add('hidden');
       el.btnCameraCapture.disabled = false;
+      initCameraTorchCapability(stream);
     } catch (err) {
       console.warn('Beépített kamera nem indítható, tartalék kamerára váltás:', err);
       closeInAppCamera();
@@ -1042,9 +1170,25 @@
 
   function stopCameraStream() {
     if (state.cameraStream) {
-      state.cameraStream.getTracks().forEach((track) => track.stop());
+      const tracks = state.cameraStream.getTracks();
+      if (state.cameraTorchOn) {
+        const videoTrack = state.cameraStream.getVideoTracks ? state.cameraStream.getVideoTracks()[0] : null;
+        if (videoTrack && typeof videoTrack.applyConstraints === 'function') {
+          try {
+            Promise.resolve(videoTrack.applyConstraints({ advanced: [{ torch: false }] })).catch(() => {});
+          } catch (_e) {}
+        }
+      }
+      tracks.forEach((track) => track.stop());
       state.cameraStream = null;
     }
+    state.cameraTorchOn = false;
+    state.cameraTorchSupported = false;
+    updateTorchButtonUI(false);
+    if (el.btnCameraTorch) {
+      el.btnCameraTorch.disabled = true;
+    }
+    hideCameraTorchNotice();
     if (el.cameraVideo) {
       el.cameraVideo.srcObject = null;
     }

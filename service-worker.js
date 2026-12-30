@@ -4,13 +4,13 @@
  * A Google Apps Script hálózati kéréseket SOHA nem gyorsítótárazza.
  */
 
-const CACHE_NAME = 'dress-picu-shell-v20';
+const CACHE_NAME = 'dress-picu-shell-v21';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20',
-  './config.js?v=20',
-  './app.js?v=20',
+  './styles.css?v=21',
+  './config.js?v=21',
+  './app.js?v=21',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
