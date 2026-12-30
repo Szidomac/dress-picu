@@ -1537,6 +1537,72 @@ body {
   color: var(--success-text);
 }
 
+.braden-score-risk.risk-warn {
+  color: #B45309;
+}
+
+.braden-score-risk.risk-info {
+  color: var(--primary-dark);
+}
+
+/* COMFORT-B légzésmód-váltó (Géppel lélegeztetett vs. Spontán légző) */
+.comfort-mode-box {
+  background: #FFFFFF;
+  border: 1.5px solid #BAE6FD;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.comfort-mode-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 8px;
+}
+
+.comfort-mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.comfort-mode-btn {
+  appearance: none;
+  border: 1.8px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-radius: 11px;
+  padding: 10px 10px;
+  min-height: 54px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  touch-action: manipulation;
+}
+
+.comfort-mode-btn span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.comfort-mode-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(3, 105, 161, 0.25);
+}
+
+.comfort-subscales-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .braden-score-total {
   font-size: 1.45rem;
   font-weight: 900;

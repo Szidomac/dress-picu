@@ -85,6 +85,92 @@
     }
   ];
 
+  // Hivatalos gyermekgyógyászati COMFORT-B skála (van Dijk & Ista, 6 alskála, 1–5 pont, 6–30 összpontszám)
+  // A 3. alskála lélegeztetett betegnél a Légzési válasz, spontán légző betegnél a Sírás.
+  const COMFORT_B_SUBSCALES = {
+    commonBefore: [
+      {
+        key: 'ebersseg',
+        title: '1. Éberség',
+        options: [
+          { pts: 1, label: 'Mélyen alszik', desc: 'Csukott szemek, a környezeti változásokra nincs reakció.' },
+          { pts: 2, label: 'Felszínesen alszik', desc: 'Többnyire csukott szemek, alkalmanként enyhe reakció.' },
+          { pts: 3, label: 'Álmos / szendereg', desc: 'Gyakran lecsukja a szemét, csökkent környezeti válaszkészség.' },
+          { pts: 4, label: 'Éber és figyelő', desc: 'Nyitott szemek, megfelelően reagál a környezetére.' },
+          { pts: 5, label: 'Túlzottan éber (hipervigil)', desc: 'Tágra nyílt szemek, fokozott, riadt reakciók a környezeti ingerekre.' }
+        ]
+      },
+      {
+        key: 'nyugalom',
+        title: '2. Nyugalom / Nyugtalanság',
+        options: [
+          { pts: 1, label: 'Nyugodt', desc: 'A gyermek békésnek, ellazultnak tűnik.' },
+          { pts: 2, label: 'Enyhén nyugtalan / szorongó', desc: 'Enyhe nyugtalanság vagy szorongás jelei, könnyen megnyugtatható.' },
+          { pts: 3, label: 'Nyugtalan / szorongó', desc: 'Nyugtalannak tűnik, de még kontrollálható / megnyugtatható.' },
+          { pts: 4, label: 'Nagyon nyugtalan / szorongó', desc: 'Kifejezett nyugtalanság, nehezen megnyugtatható.' },
+          { pts: 5, label: 'Pánikszerű / súlyosan agitált', desc: 'Kontrollvesztéssel járó súlyos izgatottság, pánik.' }
+        ]
+      }
+    ],
+    ventilatedItem: {
+      key: 'legzes_vagy_siras',
+      title: '3. Légzési válasz (géppel lélegeztetett)',
+      options: [
+        { pts: 1, label: 'Nincs spontán légzés és nincs köhögés', desc: 'Teljesen gépi vezérlésű légzés, spontán légvétel nélkül.' },
+        { pts: 2, label: 'Spontán és gépi légzés összhangban', desc: 'Spontán légvétel észlelhető, a lélegeztetőgéppel szemben alig vagy nincs ellenállás.' },
+        { pts: 3, label: 'Alkalmanként köhög vagy ellenáll', desc: 'Időszakos köhögés vagy enyhe ellenállás a lélegeztetőgéppel szemben.' },
+        { pts: 4, label: 'Aktívan a gép ellen lélegzik vagy rendszeresen köhög', desc: 'Gyakori ellenlégzés, rendszeres köhögési rohamok.' },
+        { pts: 5, label: 'Küzd a lélegeztetőgép ellen', desc: 'Folyamatos ellenállás, köhögés vagy fuldoklás, megzavart lélegeztetés.' }
+      ]
+    },
+    spontaneousItem: {
+      key: 'legzes_vagy_siras',
+      title: '3. Sírás (spontán légző)',
+      options: [
+        { pts: 1, label: 'Csendes légzés, nem sír', desc: 'Nyugodt, hangtalan légzés, sírási hang nélkül.' },
+        { pts: 2, label: 'Alkalmanként szipog vagy nyöszörög', desc: 'Időszakos halk nyögés vagy szipogás.' },
+        { pts: 3, label: 'Monoton nyöszörgés / nyafogás', desc: 'Folyamatosabb, halk, monoton síró hang.' },
+        { pts: 4, label: 'Sír', desc: 'Egyértelmű, aktív sírás.' },
+        { pts: 5, label: 'Sikít vagy keservesen sír', desc: 'Hangos sikítás, zokogás vagy erős fájdalomsírás.' }
+      ]
+    },
+    commonAfter: [
+      {
+        key: 'mozgas',
+        title: '4. Fizikai mozgás',
+        options: [
+          { pts: 1, label: 'Nincs mozgás', desc: 'Teljesen mozdulatlan.' },
+          { pts: 2, label: 'Alkalmankénti enyhe mozgás', desc: 'Legfeljebb 3 alkalommal megfigyelhető enyhe mozgás (2 perc alatt).' },
+          { pts: 3, label: 'Gyakori enyhe mozgás', desc: 'Több mint 3 alkalommal jelentkező enyhe mozgás.' },
+          { pts: 4, label: 'Erőteljes végtagmozgás', desc: 'Élénk, erőteljes mozgás, amely a végtagokra korlátozódik.' },
+          { pts: 5, label: 'Erőteljes mozgás a törzs és a fej bevonásával', desc: 'Egész testre kiterjedő erőteljes mozgás, dobálózás.' }
+        ]
+      },
+      {
+        key: 'izomtonus',
+        title: '5. Izomtónus',
+        options: [
+          { pts: 1, label: 'Teljesen ellazult izmok', desc: 'Izomtónus nem észlelhető (petyhüdt).' },
+          { pts: 2, label: 'Csökkent izomtónus', desc: 'A normálisnál kisebb ellenállás passzív mozgatáskor.' },
+          { pts: 3, label: 'Normál izomtónus', desc: 'Életkornak megfelelő, élettani izomtónus.' },
+          { pts: 4, label: 'Fokozott izomtónus', desc: 'Feszes izmok, ujjak és lábujjak behajlítása (flexiója).' },
+          { pts: 5, label: 'Extrém izommerevség', desc: 'Kifejezett rigiditás, az ujjak és lábujjak erős behajlítása.' }
+        ]
+      },
+      {
+        key: 'arcfeszultseg',
+        title: '6. Arcfeszültség',
+        options: [
+          { pts: 1, label: 'Teljesen ellazult arcizmok', desc: 'Semmilyen feszültség nincs az arcon.' },
+          { pts: 2, label: 'Normál arckifejezés / tónus', desc: 'Nyugodt, élettani arcmimika, feszültség nélkül.' },
+          { pts: 3, label: 'Enyhe, nem tartós feszültség egyes arcizmokban', desc: 'Alkalmankénti homlokráncolás vagy szemösszehúzás.' },
+          { pts: 4, label: 'Tartós feszültség több arcizomban', desc: 'Tartósan megfeszült mimikai izmok, ráncolt homlok.' },
+          { pts: 5, label: 'Torzult arckifejezés, grimaszolás', desc: 'Kifejezett fájdalomgrimasz, összeszorított szemek és száj.' }
+        ]
+      }
+    ]
+  };
+
   // Alkalmazás állapot
   const state = {
     activeTab: 'bevonas',
@@ -99,6 +185,8 @@
     lastRandomizedUnit: '',
     deferredInstallPrompt: null,
     bradenSelections: {},
+    comfortMode: 'ventilated',
+    comfortSelections: {},
     activeCameraRegion: null,
     cameraStream: null,
     // Feltöltésre előkészített, tömörített fotók kulcs szerint:
@@ -135,6 +223,7 @@
     bevRelaxans: document.getElementById('bev-relaxans'),
     bevVazopresszor: document.getElementById('bev-vazopresszor'),
     bevSzedacio: document.getElementById('bev-szedacio'),
+    btnOpenComfortCalc: document.getElementById('btn-open-comfort-calc'),
     bevOdema: document.getElementById('bev-odema'),
     bevBraden: document.getElementById('bev-braden'),
     btnOpenBradenCalc: document.getElementById('btn-open-braden-calc'),
@@ -203,6 +292,17 @@
     btnBradenReset: document.getElementById('btn-braden-reset'),
     btnBradenApply: document.getElementById('btn-braden-apply'),
 
+    modalComfortCalc: document.getElementById('modal-comfort-calc'),
+    comfortModalScroll: document.getElementById('comfort-modal-scroll'),
+    comfortModeToggle: document.getElementById('comfort-mode-toggle'),
+    comfortSubscalesContainer: document.getElementById('comfort-subscales-container'),
+    comfortCalcProgress: document.getElementById('comfort-calc-progress'),
+    comfortCalcRisk: document.getElementById('comfort-calc-risk'),
+    comfortCalcTotal: document.getElementById('comfort-calc-total'),
+    btnComfortClose: document.getElementById('btn-comfort-close'),
+    btnComfortReset: document.getElementById('btn-comfort-reset'),
+    btnComfortApply: document.getElementById('btn-comfort-apply'),
+
     modalCamera: document.getElementById('modal-camera'),
     cameraRegionTitle: document.getElementById('camera-region-title'),
     cameraVideo: document.getElementById('camera-video'),
@@ -229,6 +329,7 @@
     setupTabs();
     setupQuickChips();
     setupBradenCalculator();
+    setupComfortCalculator();
     setupPatientCombobox();
     setupErythemaFields();
     renderPhotoSlots();
@@ -1454,6 +1555,7 @@
     el.bevEgysegGroup.classList.remove('field-group-error');
     document.querySelectorAll('.chip-btn.active').forEach((c) => c.classList.remove('active'));
     resetBradenCalculatorState();
+    resetComfortCalculatorState();
   }
 
   function resetKovetesForm() {
@@ -1797,6 +1899,207 @@
 
   function closeBradenCalculator() {
     el.modalBradenCalc.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  /* ========================================================================
+   * Interaktív COMFORT-B kalkulátor (6 alskála × 1–5 pont = 6–30 pont)
+   * ====================================================================== */
+
+  function getActiveComfortSubscales() {
+    const thirdItem = (state.comfortMode === 'spontaneous')
+      ? COMFORT_B_SUBSCALES.spontaneousItem
+      : COMFORT_B_SUBSCALES.ventilatedItem;
+    return [
+      ...COMFORT_B_SUBSCALES.commonBefore,
+      thirdItem,
+      ...COMFORT_B_SUBSCALES.commonAfter
+    ];
+  }
+
+  function setupComfortCalculator() {
+    renderComfortSubscales();
+    updateComfortCalculatorSummary();
+
+    el.btnOpenComfortCalc.addEventListener('click', openComfortCalculator);
+    el.btnComfortClose.addEventListener('click', closeComfortCalculator);
+    el.modalComfortCalc.addEventListener('click', (event) => {
+      if (event.target === el.modalComfortCalc) {
+        closeComfortCalculator();
+      }
+    });
+
+    el.comfortModeToggle.addEventListener('click', (event) => {
+      const btn = event.target.closest('.comfort-mode-btn');
+      if (!btn) return;
+      const mode = btn.dataset.mode === 'spontaneous' ? 'spontaneous' : 'ventilated';
+      setComfortMode(mode);
+    });
+
+    el.comfortSubscalesContainer.addEventListener('click', (event) => {
+      const btn = event.target.closest('.braden-opt-btn');
+      if (!btn) return;
+      const subKey = btn.dataset.sub;
+      const pts = Number(btn.dataset.pts);
+      selectComfortOption(subKey, pts);
+    });
+
+    el.btnComfortReset.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      resetComfortCalculatorState(true);
+    });
+
+    el.btnComfortApply.addEventListener('click', () => {
+      const subscales = getActiveComfortSubscales();
+      const { answeredCount, total } = getComfortCalcStats();
+      if (answeredCount < subscales.length) return;
+      el.bevSzedacio.value = String(total);
+      el.bevSzedacio.classList.remove('input-error');
+      closeComfortCalculator();
+    });
+  }
+
+  function setComfortMode(mode) {
+    if (state.comfortMode === mode) return;
+    state.comfortMode = mode;
+    // Módváltáskor a 3. kategória (Légzési válasz <-> Sírás) választását töröljük a félrepontozás elkerülésére
+    delete state.comfortSelections.legzes_vagy_siras;
+
+    el.comfortModeToggle.querySelectorAll('.comfort-mode-btn').forEach((btn) => {
+      const active = btn.dataset.mode === mode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    renderComfortSubscales();
+    updateComfortCalculatorSummary();
+  }
+
+  function renderComfortSubscales() {
+    const subscales = getActiveComfortSubscales();
+    el.comfortSubscalesContainer.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+
+    subscales.forEach((sub) => {
+      const picked = state.comfortSelections[sub.key];
+      const hasPicked = typeof picked === 'number';
+      const card = document.createElement('div');
+      card.className = hasPicked ? 'braden-subscale answered' : 'braden-subscale';
+      card.id = `comfort-sub-${sub.key}`;
+
+      const optionsHtml = sub.options.map((opt) => `
+        <button type="button" class="braden-opt-btn${hasPicked && picked === opt.pts ? ' selected' : ''}" data-sub="${sub.key}" data-pts="${opt.pts}">
+          <span class="braden-opt-pts">${opt.pts}</span>
+          <span class="braden-opt-text">
+            <span class="braden-opt-label">${escapeHtml(opt.label)}</span>
+            <span class="braden-opt-desc">${escapeHtml(opt.desc)}</span>
+          </span>
+        </button>
+      `).join('');
+
+      card.innerHTML = `
+        <div class="braden-subscale-head">
+          <h3 class="braden-subscale-title">${escapeHtml(sub.title)}</h3>
+          <span class="braden-subscale-picked" id="comfort-picked-${sub.key}">${hasPicked ? `${picked} pont` : 'Nincs kiválasztva'}</span>
+        </div>
+        <div class="braden-options">${optionsHtml}</div>
+      `;
+
+      fragment.appendChild(card);
+    });
+
+    el.comfortSubscalesContainer.appendChild(fragment);
+  }
+
+  function selectComfortOption(subKey, pts) {
+    state.comfortSelections[subKey] = pts;
+
+    const card = document.getElementById(`comfort-sub-${subKey}`);
+    const pickedBadge = document.getElementById(`comfort-picked-${subKey}`);
+    if (card) {
+      card.classList.add('answered');
+      card.querySelectorAll('.braden-opt-btn').forEach((btn) => {
+        btn.classList.toggle('selected', Number(btn.dataset.pts) === pts);
+      });
+    }
+    if (pickedBadge) {
+      pickedBadge.textContent = `${pts} pont`;
+    }
+
+    updateComfortCalculatorSummary();
+  }
+
+  function getComfortCalcStats() {
+    const subscales = getActiveComfortSubscales();
+    let answeredCount = 0;
+    let total = 0;
+    subscales.forEach((sub) => {
+      const val = state.comfortSelections[sub.key];
+      if (typeof val === 'number') {
+        answeredCount += 1;
+        total += val;
+      }
+    });
+    return { answeredCount, total };
+  }
+
+  function updateComfortCalculatorSummary() {
+    const totalSubscales = getActiveComfortSubscales().length;
+    const { answeredCount, total } = getComfortCalcStats();
+    const remaining = totalSubscales - answeredCount;
+
+    el.comfortCalcProgress.textContent = `Kitöltve: ${answeredCount} / ${totalSubscales} kategória`;
+    el.comfortCalcTotal.textContent = `${total} pont`;
+
+    if (remaining === 0) {
+      el.btnComfortApply.disabled = false;
+      el.btnComfortApply.textContent = `Pontszám beírása: ${total} pont`;
+      el.comfortCalcRisk.classList.remove('hidden', 'risk-high', 'risk-low', 'risk-warn', 'risk-info');
+      if (total <= 10) {
+        el.comfortCalcRisk.textContent = 'Mély szedáció / túlszedáció veszélye (6–10 pont)';
+        el.comfortCalcRisk.classList.add('risk-info');
+      } else if (total <= 17) {
+        el.comfortCalcRisk.textContent = 'Megfelelő szedáció / komfortos tartomány (11–17 pont)';
+        el.comfortCalcRisk.classList.add('risk-low');
+      } else if (total <= 22) {
+        el.comfortCalcRisk.textContent = 'Köztes zóna – felületes szedáció / enyhe diszkomfort (18–22 pont)';
+        el.comfortCalcRisk.classList.add('risk-warn');
+      } else {
+        el.comfortCalcRisk.textContent = 'Alulszedáció / kifejezett distressz (23–30 pont)';
+        el.comfortCalcRisk.classList.add('risk-high');
+      }
+    } else {
+      el.btnComfortApply.disabled = true;
+      el.btnComfortApply.textContent = `Még ${remaining} kategória hiányzik`;
+      el.comfortCalcRisk.classList.add('hidden');
+      el.comfortCalcRisk.textContent = '';
+    }
+  }
+
+  function resetComfortCalculatorState(clearInput) {
+    state.comfortSelections = {};
+    renderComfortSubscales();
+    if (clearInput && el.bevSzedacio) {
+      el.bevSzedacio.value = '';
+      el.bevSzedacio.classList.remove('input-error');
+    }
+    if (el.comfortModalScroll) {
+      el.comfortModalScroll.scrollTop = 0;
+    }
+    updateComfortCalculatorSummary();
+  }
+
+  function openComfortCalculator() {
+    el.modalComfortCalc.classList.remove('hidden');
+    if (el.comfortModalScroll) {
+      el.comfortModalScroll.scrollTop = 0;
+    }
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeComfortCalculator() {
+    el.modalComfortCalc.classList.add('hidden');
     document.body.style.overflow = '';
   }
 

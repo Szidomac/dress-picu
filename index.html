@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
 
   <title>DRESS-PICU – Klinikai Adatrögzítő</title>
-  <link rel="stylesheet" href="./styles.css?v=19" />
+  <link rel="stylesheet" href="./styles.css?v=20" />
 </head>
 <body>
   <!-- Felső klinikai fejléc -->
@@ -249,15 +249,32 @@
           </div>
 
           <div class="field-group">
-            <label for="bev-szedacio" class="field-label">Szedáció mélysége</label>
+            <div class="label-row">
+              <label for="bev-szedacio" class="field-label">Szedáció mélysége</label>
+              <button type="button" id="btn-open-comfort-calc" class="btn-inline-calc">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="2" width="16" height="20" rx="2" />
+                  <line x1="8" y1="6" x2="16" y2="6" />
+                  <line x1="8" y1="11" x2="8.01" y2="11" />
+                  <line x1="12" y1="11" x2="12.01" y2="11" />
+                  <line x1="16" y1="11" x2="16.01" y2="11" />
+                  <line x1="8" y1="15" x2="8.01" y2="15" />
+                  <line x1="12" y1="15" x2="12.01" y2="15" />
+                  <line x1="16" y1="15" x2="16.01" y2="15" />
+                  <line x1="8" y1="19" x2="16" y2="19" />
+                </svg>
+                <span>COMFORT-B kalkulátor</span>
+              </button>
+            </div>
             <input
               type="text"
               id="bev-szedacio"
               name="szedacioMelysege"
               class="text-input"
-              placeholder="COMFORT-B pontszám"
+              placeholder="COMFORT-B pontszám (6–30)"
               autocomplete="off"
             />
+            <p class="field-hint">COMFORT-B pontszám (6–30 pont) – manuálisan is megadható, vagy számolja ki a fenti <strong>COMFORT-B kalkulátorral</strong>.</p>
           </div>
         </div>
 
@@ -733,6 +750,53 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- COMFORT-B KALKULÁTOR MODAL (6 alskála, 1–5 pont, 6–30 összpontszám)   -->
+  <!-- ===================================================================== -->
+  <div id="modal-comfort-calc" class="overlay overlay-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="comfort-modal-title">
+    <div class="braden-modal-card">
+      <div class="braden-modal-header">
+        <div>
+          <h2 id="comfort-modal-title" class="braden-modal-title">COMFORT-B pontszám kalkulátor</h2>
+          <p class="braden-modal-subtitle">2 perces megfigyelés alapján válasszon mind a 6 kategóriában 1–5 pontot (összesen 6–30 pont).</p>
+        </div>
+        <button type="button" id="btn-comfort-close" class="btn-icon-close" aria-label="COMFORT-B kalkulátor bezárása">&times;</button>
+      </div>
+
+      <div id="comfort-modal-scroll" class="braden-modal-body">
+        <div class="comfort-mode-box">
+          <div class="comfort-mode-label">3. kategória kiválasztása a légzés módja szerint:</div>
+          <div id="comfort-mode-toggle" class="comfort-mode-toggle" role="group" aria-label="Légzés módja">
+            <button type="button" class="comfort-mode-btn active" data-mode="ventilated" aria-pressed="true">
+              Géppel lélegeztetett<br /><span>(Légzési válasz)</span>
+            </button>
+            <button type="button" class="comfort-mode-btn" data-mode="spontaneous" aria-pressed="false">
+              Spontán légző<br /><span>(Sírás)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="comfort-subscales-container" class="comfort-subscales-list"></div>
+      </div>
+
+      <div class="braden-modal-footer">
+        <div class="braden-score-summary">
+          <div>
+            <div class="braden-score-meta" id="comfort-calc-progress">Kitöltve: 0 / 6 kategória</div>
+            <div class="braden-score-risk hidden" id="comfort-calc-risk"></div>
+          </div>
+          <div class="braden-score-total" id="comfort-calc-total">0 pont</div>
+        </div>
+        <div class="braden-footer-actions">
+          <button type="button" id="btn-comfort-reset" class="btn btn-outline braden-btn-reset">Törlés</button>
+          <button type="button" id="btn-comfort-apply" class="btn btn-primary braden-btn-apply" disabled>
+            Még 6 kategória hiányzik
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- BEÉPÍTETT KAMERA MODAL (nem ment a telefon Galériájába!)              -->
   <!-- ===================================================================== -->
   <div id="modal-camera" class="camera-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="camera-region-title">
@@ -772,7 +836,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=19"></script>
-  <script src="./app.js?v=19"></script>
+  <script src="./config.js?v=20"></script>
+  <script src="./app.js?v=20"></script>
 </body>
 </html>
